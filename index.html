@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ежедневник Автосервиса</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: system-ui, -apple-system, sans-serif; background: #f4f6f9; color: #333; margin: 0; padding: 20px; overflow-x: hidden; }
+        .container { max-width: 1140px; margin: 0 auto; background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+        
+        .top-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid #e2e8f0; }
+        h1 { margin: 0; color: #1e293b; font-size: 22px; }
+        .header-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+        
+        .post-tabs { display: flex; gap: 8px; }
+        .post-tab { width: auto; height: 40px; padding: 0 16px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; color: #475569; font-weight: 600; font-size: 14px; cursor: pointer; transition: 0.15s; white-space: nowrap; }
+        .post-tab:hover { background: #e2e8f0; }
+        .post-tab.active { background: #2563eb; color: #fff; border-color: #2563eb; box-shadow: 0 2px 5px rgba(37,99,235,0.25); }
+        
+        .staff-box { display: flex; align-items: center; gap: 8px; background: #eff6ff; padding: 0 12px; height: 40px; border-radius: 8px; border: 1px solid #bfdbfe; }
+        .staff-box label { font-weight: 600; color: #1e40af; font-size: 14px; white-space: nowrap; }
+        .staff-box select { height: 30px; font-weight: 600; color: #1e3a8a; border-color: #93c5fd; width: auto; padding: 0 8px; }
+        
+        .form-grid { display: grid; grid-template-columns: 140px 115px 100px minmax(180px, 1.4fr) 100px 110px 135px; gap: 10px; align-items: stretch; margin-bottom: 20px; background: #eef2ff; padding: 16px; border-radius: 10px; border: 1px solid #c7d2fe; box-shadow: inset 0 1px 2px rgba(79,70,229,0.06); }
+        
+        input, select, button { width: 100%; min-width: 0; height: 42px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; font-family: inherit; background: #fff; margin: 0; }
+        input[type="date"] { line-height: 40px; }
+        select { cursor: pointer; }
+        select option:disabled { color: #94a3b8; background: #f1f5f9; }
+        input:focus, select:focus { outline: none; border-color: #2563eb; }
+        .full-width { grid-column: 1 / -1; }
+        
+        .combo-wrapper { position: relative; width: 100%; min-width: 0; height: 42px; }
+        .combo-wrapper input { width: 100%; height: 100%; padding-right: 46px; }
+        .combo-arrow { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: #64748b; font-size: 12px; pointer-events: none; }
+        .clear-input { position: absolute; right: 25px; top: 50%; transform: translateY(-50%); width: auto; height: auto; background: none; border: none; color: #94a3b8; font-size: 18px; cursor: pointer; padding: 0 4px; display: none; line-height: 1; }
+        .clear-input:hover { color: #334155; }
+        .combo-dropdown { position: absolute; top: calc(100% + 4px); left: 0; right: 0; background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; box-shadow: 0 10px 15px rgba(0,0,0,0.12); max-height: 220px; overflow-y: auto; z-index: 1000; display: none; }
+        .combo-dropdown.open { display: block; }
+        .combo-option { padding: 9px 12px; font-size: 14px; cursor: pointer; border-bottom: 1px solid #f1f5f9; }
+        .combo-option:last-child { border-bottom: none; }
+        .combo-option:hover { background: #eff6ff; color: #1d4ed8; font-weight: 500; }
+        .form-actions { grid-column: 1 / -1; display: flex; gap: 10px; }
+        button.add-btn { flex: 1; background: #4f46e5; color: white; border: none; font-weight: bold; cursor: pointer; box-shadow: 0 2px 6px rgba(79,70,229,0.28); }
+        button.add-btn:hover { background: #4338ca; }
+        button.add-btn.editing { background: #d97706; box-shadow: none; }
+        button.cancel-btn { width: auto; background: #64748b; color: white; border: none; font-weight: bold; cursor: pointer; display: none; }
+        
+        .controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px; }
+        .filter-group { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+        .filter-group input, .filter-group select, .filter-group button { width: auto; height: 38px; cursor: pointer; }
+        .sync-status { font-size: 13px; color: #64748b; font-weight: 500; }
+        
+        .revenue-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .toggle-rev-btn { width: auto; height: 38px; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; font-weight: 500; cursor: pointer; }
+        .toggle-rev-btn:hover { background: #e2e8f0; }
+        .total-box { font-size: 14px; font-weight: bold; background: #dcfce7; color: #166534; padding: 9px 14px; border-radius: 6px; display: none; }
+        
+        table { width: 100%; border-collapse: separate; border-spacing: 0 8px; margin-top: 5px; }
+        th { text-align: left; padding: 10px 12px; background: #f1f5f9; color: #475569; font-size: 14px; }
+        th:first-child { border-radius: 6px 0 0 6px; }
+        th:last-child { border-radius: 0 6px 6px 0; }
+        tbody tr { background: #fff; }
+        tbody tr:hover { background: #f8fafc; }
+        td { padding: 12px; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; font-size: 14px; vertical-align: middle; }
+        td:first-child { border-left: 1px solid #e2e8f0; border-radius: 8px 0 0 8px; }
+        td:last-child { border-right: 1px solid #e2e8f0; border-radius: 0 8px 8px 0; }
+        tr.done-row { background: #f0fdf4; }
+        tr.done-row:hover { background: #dcfce7; }
+        tr.done-row td { border-top: 2px solid #22c55e; border-bottom: 2px solid #22c55e; }
+        tr.done-row td:first-child { border-left: 2px solid #22c55e; }
+        tr.done-row td:last-child { border-right: 2px solid #22c55e; }
+        
+        .bay-badge { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 5px; display: inline-block; white-space: nowrap; }
+        .bay-1 { background: #e0e7ff; color: #3730a3; }
+        .bay-2 { background: #fef3c7; color: #92400e; }
+        .pay-badge { font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 4px; display: inline-block; margin-top: 4px; }
+        .pay-cash { background: #dcfce7; color: #166534; }
+        .pay-card { background: #e0f2fe; color: #075985; }
+        .staff-badge { font-size: 12px; color: #475569; background: #f1f5f9; padding: 4px 8px; border-radius: 4px; display: inline-block; line-height: 1.4; }
+        tr.done-row .staff-badge { background: #dcfce7; color: #166534; }
+        .actions-cell { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+        .action-btn { width: auto; height: auto; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 500; }
+        .done-btn { background: #22c55e; color: white; }
+        .edit-btn { background: #f59e0b; color: white; }
+        .del-btn { background: #ef4444; color: white; }
+        .status-check { color: #16a34a; font-size: 24px; font-weight: 900; line-height: 1; margin-left: 8px; user-select: none; }
+
+        @media (max-width: 768px) {
+            body { padding: 8px; }
+            .container { padding: 14px; border-radius: 8px; }
+            h1 { font-size: 19px; }
+            .header-controls { width: 100%; flex-direction: column; align-items: stretch; }
+            .post-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+            .post-tab { width: 100%; padding: 0 6px; font-size: 13px; }
+            .staff-box { width: 100%; justify-content: space-between; }
+            .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px; gap: 8px; }
+            #carCombo, #note, .form-actions { grid-column: 1 / -1; }
+            input, select, button { font-size: 15px; padding: 0 10px; }
+            .controls { flex-direction: column; align-items: stretch; }
+            .filter-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+            .filter-group label { grid-column: 1 / -1; font-size: 14px; font-weight: 500; }
+            .filter-group input, .filter-group select, .filter-group button { width: 100%; }
+            .sync-status { grid-column: 1 / -1; }
+            .revenue-wrap { flex-direction: column; align-items: stretch; }
+            .toggle-rev-btn, .total-box { width: 100%; text-align: center; }
+            table, thead, tbody, tr, td { display: block; width: 100%; }
+            thead { display: none; }
+            tbody tr { border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; margin-bottom: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.04); }
+            tbody tr.done-row { border: 2px solid #22c55e; background: #f0fdf4; }
+            td, td:first-child, td:last-child, tr.done-row td, tr.done-row td:first-child, tr.done-row td:last-child { border: none !important; border-radius: 0 !important; padding: 4px 0; }
+            td:nth-child(1) { font-size: 15px; color: #2563eb; border-bottom: 1px solid #f1f5f9 !important; padding-bottom: 8px; margin-bottom: 6px; }
+            td:nth-child(2) { margin-bottom: 4px; }
+            td:nth-child(3) { font-size: 17px; font-weight: 700; color: #1e293b; }
+            td:nth-child(4) { font-size: 13px; color: #64748b; }
+            td:nth-child(5) { font-size: 13px; color: #475569; font-style: italic; }
+            td:nth-child(6) { margin-top: 6px; }
+            td:nth-child(7) { font-size: 18px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #cbd5e1 !important; display: flex; align-items: center; gap: 10px; }
+            td:nth-child(7) br { display: none; }
+            td:nth-child(8) { margin-top: 10px; }
+            .actions-cell { width: 100%; justify-content: space-between; }
+            .done-btn { flex: 1; padding: 10px; font-size: 15px; }
+            .edit-btn, .del-btn { padding: 10px 14px; font-size: 15px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="top-header">
+        <h1 id="formTitle">🔧 Запись: Развал-схождение</h1>
+        <div class="header-controls">
+            <div class="post-tabs">
+                <button type="button" class="post-tab active" data-post="Развал-схождение" onclick="switchPost('Развал-схождение')">🔧 Развал-схождение</button>
+                <button type="button" class="post-tab" data-post="Шиномонтаж" onclick="switchPost('Шиномонтаж')">🛞 Шиномонтаж</button>
+            </div>
+            <div class="staff-box">
+                <label for="currentStaff">👤 Мастер:</label>
+                <select id="currentStaff">
+                    <option value="Максим">Максим</option>
+                    <option value="Павел">Павел</option>
+                    <option value="Андрей">Андрей</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <form id="bookingForm" class="form-grid">
+        <input type="date" id="date" required>
+        <select id="time" title="Свободное время" required></select>
+        <select id="bay" title="Номер поста" required>
+            <option value="Пост 1" selected>Пост 1</option>
+            <option value="Пост 2">Пост 2</option>
+        </select>
+        <div class="combo-wrapper" id="carCombo">
+            <input type="text" id="car" placeholder="Авто (выбор/ввод)" required autocomplete="off">
+            <button type="button" class="clear-input" title="Очистить">×</button>
+            <span class="combo-arrow">▼</span>
+            <div class="combo-dropdown"></div>
+        </div>
+        <select id="axles" title="Количество осей" required>
+            <option value="" disabled selected>Осей</option>
+            <option value="1">1 ось</option>
+            <option value="2">2 оси</option>
+        </select>
+        <input type="number" id="price" placeholder="Цена (₽)" min="0" required>
+        <select id="payment" title="Способ оплаты" required>
+            <option value="Наличный" selected>💵 Наличный</option>
+            <option value="Безналичный">💳 Безнал</option>
+        </select>
+        <input type="text" id="note" placeholder="Примечание (госномер, телефон, детали...)" class="full-width">
+        <div class="form-actions">
+            <button type="submit" id="submitBtn" class="add-btn">+ Добавить запись</button>
+            <button type="button" id="cancelEditBtn" class="cancel-btn" onclick="cancelEdit()">Отмена</button>
+        </div>
+    </form>
+
+    <div class="controls">
+        <div class="filter-group">
+            <label>Фильтр:</label>
+            <input type="date" id="filterDate">
+            <select id="filterBay">
+                <option value="">Все посты</option>
+                <option value="Пост 1">Пост 1</option>
+                <option value="Пост 2">Пост 2</option>
+            </select>
+            <button type="button" onclick="resetFilter()">Показать все</button>
+            <button type="button" onclick="loadRecords()" title="Обновить список">🔄 Обновить</button>
+            <span class="sync-status" id="syncStatus"></span>
+        </div>
+        <div class="revenue-wrap">
+            <div class="total-box" id="totalSum">Итого: 0 ₽</div>
+            <button type="button" id="toggleRevBtn" class="toggle-rev-btn" onclick="toggleRevenue()">Приход</button>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Дата и время</th>
+                <th>Пост</th>
+                <th>Автомобиль</th>
+                <th>Осей</th>
+                <th>Примечание</th>
+                <th>Сотрудники</th>
+                <th>Цена / Оплата</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody id="recordsList"></tbody>
+    </table>
+</div>
+
+<script>
+    const PROJECT_ID = 'trsbbgwbelgrcpxezpwr';
+    const SUPABASE_URL = 'https://' + PROJECT_ID + '.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_qHdvsmoSxTZPajT1E0pY5A_kt6PPK-w';
+    const API_ENDPOINT = SUPABASE_URL + '/rest/v1/records';
+
+    function getHeaders() {
+        const h = {
+            'apikey': SUPABASE_KEY,
+            'Content-Type': 'application/json',
+            'Prefer': 'return=representation'
+        };
+        if (SUPABASE_KEY.startsWith('eyJ')) {
+            h['Authorization'] = 'Bearer ' + SUPABASE_KEY;
+        }
+        return h;
+    }
+
+    const TIME_SLOTS = new Array(
+        "09:00", "09:30", "10:00", "10:30", "11:00", "11:30",
+        "12:00", "12:30", "13:00", "13:30", "14:00", "14:30",
+        "15:00", "15:30", "16:00", "16:30", "17:00", "17:30",
+        "18:00", "18:30", "19:00", "19:30", "20:00"
+    );
+
+    const POPULAR_CARS = new Array(
+        "Lada Granta", "Lada Vesta", "Lada Largus", "Lada Niva Legend", "Lada Niva Travel",
+        "Kia Rio", "Kia Sportage", "Kia Ceed", "Kia K5",
+        "Hyundai Solaris", "Hyundai Creta", "Hyundai Tucson",
+        "Ford Focus", "Ford Fusion", "Ford Mondeo", "Ford Kuga", "Ford Fiesta",
+        "Ford EcoSport", "Ford Explorer", "Ford Transit", "Ford Galaxy", "Ford C-Max",
+        "Volkswagen Polo", "Volkswagen Tiguan", "Volkswagen Passat",
+        "Skoda Octavia", "Skoda Rapid", "Skoda Kodiaq",
+        "Renault Logan", "Renault Sandero", "Renault Duster", "Renault Kaptur",
+        "Toyota Camry", "Toyota RAV4", "Toyota Corolla", "Toyota Land Cruiser",
+        "Nissan Qashqai", "Nissan X-Trail", "Nissan Almera",
+        "Haval Jolion", "Haval F7", "Haval M6",
+        "Chery Tiggo 7 Pro", "Chery Tiggo 4 Pro", "Chery Tiggo 8 Pro",
+        "Geely Coolray", "Geely Monjaro", "Geely Atlas Pro",
+        "Omoda C5", "Changan UNI-K", "Tank 300",
+        "Chevrolet Niva", "Chevrolet Cruze", "Mazda CX-5", "Mitsubishi Outlander",
+        "УАЗ Патриот", "ГАЗель Next"
+    );
+    let currentPost = localStorage.getItem('autoservice_post') || 'Развал-схождение';
+
+    const staffSelect = document.getElementById('currentStaff');
+    function loadStaffForPost() {
+        const saved = localStorage.getItem('autoservice_staff_' + currentPost);
+        if (saved) {
+            staffSelect.value = saved;
+        } else {
+            staffSelect.value = currentPost === 'Шиномонтаж' ? 'Андрей' : 'Максим';
+        }
+    }
+    loadStaffForPost();
+
+    staffSelect.onchange = function() {
+        localStorage.setItem('autoservice_staff_' + currentPost, staffSelect.value);
+    };
+
+    function setupCombobox(wrapperId, optionsList) {
+        const wrapper = document.getElementById(wrapperId);
+        const input = wrapper.querySelector('input');
+        const clearBtn = wrapper.querySelector('.clear-input');
+        const dropdown = wrapper.querySelector('.combo-dropdown');
+
+        function updateClearBtn() { clearBtn.style.display = input.value ? 'block' : 'none'; }
+        function renderOptions(items) {
+            dropdown.innerHTML = '';
+            if (!items.length) { dropdown.classList.remove('open'); return; }
+            items.forEach(function(item) {
+                const div = document.createElement('div');
+                div.className = 'combo-option';
+                div.textContent = item;
+                div.onmousedown = function(e) {
+                    e.preventDefault();
+                    input.value = item + ' ';
+                    updateClearBtn();
+                    dropdown.classList.remove('open');
+                    input.focus();
+                };
+                dropdown.appendChild(div);
+            });
+            dropdown.classList.add('open');
+        }
+        input.onfocus = function() { renderOptions(optionsList); };
+        input.onclick = function() { renderOptions(optionsList); };
+        input.oninput = function() {
+            updateClearBtn();
+            const q = input.value.toLowerCase().trim();
+            renderOptions(optionsList.filter(function(i) { return i.toLowerCase().includes(q); }));
+        };
+        clearBtn.onclick = function() { input.value = ''; updateClearBtn(); input.focus(); renderOptions(optionsList); };
+        document.addEventListener('click', function(e) { if (!wrapper.contains(e.target)) dropdown.classList.remove('open'); });
+        return { updateClearBtn: updateClearBtn };
+    }
+
+    const carCtrl = setupCombobox('carCombo', POPULAR_CARS);
+
+    let records = new Array();
+    let editingId = null;
+    let isRevenueVisible = false;
+
+    const today = new Date().toISOString().split('T').shift();
+    const dateInput = document.getElementById('date');
+    const timeSelect = document.getElementById('time');
+    const baySelect = document.getElementById('bay');
+    const paymentSelect = document.getElementById('payment');
+    dateInput.value = today;
+
+    const form = document.getElementById('bookingForm');
+    const list = document.getElementById('recordsList');
+    const filterInput = document.getElementById('filterDate');
+    const filterBayInput = document.getElementById('filterBay');
+    const totalSumEl = document.getElementById('totalSum');
+    const toggleRevBtn = document.getElementById('toggleRevBtn');
+    const submitBtn = document.getElementById('submitBtn');
+    const cancelEditBtn = document.getElementById('cancelEditBtn');
+    const formTitle = document.getElementById('formTitle');
+    const syncStatus = document.getElementById('syncStatus');
+
+    function updateTimeSlots(preferredTime) {
+        const selectedDate = dateInput.value;
+        const selectedBay = baySelect.value;
+        const prevValue = preferredTime || timeSelect.value;
+
+        const busyMap = {};
+        records.forEach(function(r) {
+            if (r.id === editingId) return;
+            const postMatch = (r.repair || 'Развал-схождение') === currentPost;
+            const dateMatch = r.date === selectedDate;
+            const bayMatch = (r.post || 'Пост 1') === selectedBay;
+            if (postMatch && dateMatch && bayMatch) {
+                busyMap[r.time] = r.car;
+            }
+        });
+
+        timeSelect.innerHTML = '';
+        let firstFree = null;
+        let canKeepPrev = false;
+
+        TIME_SLOTS.forEach(function(slot) {
+            const opt = document.createElement('option');
+            opt.value = slot;
+            if (busyMap[slot]) {
+                opt.disabled = true;
+                opt.textContent = slot + ' — Занято (' + busyMap[slot] + ')';
+            } else {
+                opt.textContent = slot;
+                if (!firstFree) firstFree = slot;
+                if (slot === prevValue) canKeepPrev = true;
+            }
+            timeSelect.appendChild(opt);
+        });
+
+        if (canKeepPrev) {
+            timeSelect.value = prevValue;
+        } else if (firstFree) {
+            timeSelect.value = firstFree;
+        } else {
+            const fullOpt = document.createElement('option');
+            fullOpt.value = '';
+            fullOpt.disabled = true;
+            fullOpt.selected = true;
+            fullOpt.textContent = 'Нет свободного времени';
+            timeSelect.prepend(fullOpt);
+        }
+    }
+
+    dateInput.onchange = function() { updateTimeSlots(); };
+    baySelect.onchange = function() { updateTimeSlots(); };
+
+    function updatePostUI() {
+        document.querySelectorAll('.post-tab').forEach(function(btn) {
+            btn.classList.toggle('active', btn.dataset.post === currentPost);
+        });
+        if (!editingId) {
+            formTitle.textContent = (currentPost === 'Шиномонтаж' ? '🛞 Запись: ' : '🔧 Запись: ') + currentPost;
+        }
+    }
+
+    function switchPost(postName) {
+        if (editingId) cancelEdit();
+        currentPost = postName;
+        localStorage.setItem('autoservice_post', currentPost);
+        loadStaffForPost();
+        updatePostUI();
+        updateTimeSlots();
+        render();
+    }
+
+    function toggleRevenue() {
+        isRevenueVisible = !isRevenueVisible;
+        totalSumEl.style.display = isRevenueVisible ? 'block' : 'none';
+        toggleRevBtn.textContent = isRevenueVisible ? 'Скрыть' : 'Приход';
+    }
+
+    async function loadRecords() {
+        syncStatus.textContent = 'Синхронизация...';
+        try {
+            const res = await fetch(API_ENDPOINT + '?select=*', { headers: getHeaders() });
+            if (!res.ok) {
+                const errText = await res.text();
+                throw new Error('Код ' + res.status + ': ' + errText);
+            }
+            records = await res.json();
+            records.sort(function(a, b) { return (a.date + a.time).localeCompare(b.date + b.time); });
+            updateTimeSlots();
+            render();
+            syncStatus.style.color = '#16a34a';
+            syncStatus.textContent = 'База актуальна';
+        } catch (err) {
+            syncStatus.style.color = '#dc2626';
+            syncStatus.textContent = 'Ошибка: ' + err.message;
+        }
+    }
+
+    form.onsubmit = async function(e) {
+        e.preventDefault();
+        if (!timeSelect.value) {
+            alert('На выбранный пост и дату нет свободного времени!');
+            return;
+        }
+        submitBtn.disabled = true;
+        const selectedBay = baySelect.value;
+        const data = {
+            date: dateInput.value,
+            time: timeSelect.value,
+            post: selectedBay,
+            car: document.getElementById('car').value.trim(),
+            axles: document.getElementById('axles').value,
+            repair: currentPost,
+            price: Number(document.getElementById('price').value),
+            payment: paymentSelect.value,
+            note: document.getElementById('note').value.trim()
+        };
+        try {
+            let res;
+            if (editingId) {
+                res = await fetch(API_ENDPOINT + '?id=eq.' + editingId, { method: 'PATCH', headers: getHeaders(), body: JSON.stringify(data) });
+                if (res.ok) cancelEdit();
+            } else {
+                data.id = Date.now();
+                data.done = false;
+                data.author = staffSelect.value;
+                data.done_by = '';
+                res = await fetch(API_ENDPOINT, { method: 'POST', headers: getHeaders(), body: JSON.stringify(data) });
+                if (res.ok) {
+                    form.reset();
+                    dateInput.value = today;
+                    baySelect.value = selectedBay;
+                    paymentSelect.value = 'Наличный';
+                    carCtrl.updateClearBtn();
+                }
+            }
+            if (!res.ok) throw new Error('Код ' + res.status);
+            await loadRecords();
+        } catch (err) {
+            alert('Ошибка сохранения (' + err.message + ')');
+        } finally {
+            submitBtn.disabled = false;
+        }
+    };
+    function editRecord(id) {
+        const r = records.find(function(x) { return x.id === id; });
+        if (!r) return;
+        editingId = id;
+        dateInput.value = r.date;
+        baySelect.value = r.post || 'Пост 1';
+        updateTimeSlots(r.time);
+        document.getElementById('car').value = r.car;
+        document.getElementById('axles').value = r.axles || '';
+        document.getElementById('price').value = r.price;
+        paymentSelect.value = r.payment || 'Наличный';
+        document.getElementById('note').value = r.note;
+        carCtrl.updateClearBtn();
+        formTitle.textContent = '✏️ Редактирование (' + currentPost + ')';
+        submitBtn.textContent = 'Сохранить изменения';
+        submitBtn.classList.add('editing');
+        cancelEditBtn.style.display = 'block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelEdit() {
+        editingId = null;
+        form.reset();
+        dateInput.value = today;
+        baySelect.value = 'Пост 1';
+        paymentSelect.value = 'Наличный';
+        carCtrl.updateClearBtn();
+        updatePostUI();
+        updateTimeSlots();
+        submitBtn.textContent = '+ Добавить запись';
+        submitBtn.classList.remove('editing');
+        cancelEditBtn.style.display = 'none';
+    }
+
+    filterInput.onchange = render;
+    filterBayInput.onchange = render;
+    function resetFilter() { filterInput.value = ''; filterBayInput.value = ''; render(); }
+
+    async function toggleDone(id) {
+        const r = records.find(function(x) { return x.id === id; });
+        if (!r) return;
+        const newDone = !r.done;
+        const payload = { done: newDone, done_by: newDone ? staffSelect.value : '' };
+        await fetch(API_ENDPOINT + '?id=eq.' + id, { method: 'PATCH', headers: getHeaders(), body: JSON.stringify(payload) });
+        await loadRecords();
+    }
+
+    async function deleteRecord(id) {
+        if (confirm('Удалить эту запись?')) {
+            if (editingId === id) cancelEdit();
+            await fetch(API_ENDPOINT + '?id=eq.' + id, { method: 'DELETE', headers: getHeaders() });
+            await loadRecords();
+        }
+    }
+
+    function render() {
+        list.innerHTML = '';
+        let sum = 0, cashSum = 0, cardSum = 0;
+        const filterDate = filterInput.value;
+        const filterBay = filterBayInput.value;
+        
+        const filtered = records.filter(function(r) {
+            const postMatch = (r.repair || 'Развал-схождение') === currentPost;
+            const dateMatch = filterDate ? r.date === filterDate : true;
+            const bayMatch = filterBay ? (r.post || 'Пост 1') === filterBay : true;
+            return postMatch && dateMatch && bayMatch;
+        });
+
+        filtered.forEach(function(r) {
+            const val = Number(r.price || 0);
+            const payType = r.payment || 'Наличный';
+            sum += val;
+            if (payType === 'Безналичный') cardSum += val;
+            else cashSum += val;
+
+            const tr = document.createElement('tr');
+            if (r.done) tr.classList.add('done-row');
+
+            const td1 = document.createElement('td');
+            const b1 = document.createElement('strong');
+            b1.textContent = r.date.split('-').reverse().join('.');
+            td1.append(b1, ' в ' + r.time);
+
+            const tdBay = document.createElement('td');
+            const bayVal = r.post || 'Пост 1';
+            const bayBadge = document.createElement('span');
+            bayBadge.className = 'bay-badge ' + (bayVal === 'Пост 2' ? 'bay-2' : 'bay-1');
+            bayBadge.textContent = bayVal;
+            tdBay.appendChild(bayBadge);
+
+            const td2 = document.createElement('td'); td2.textContent = r.car;
+            const tdAx = document.createElement('td'); tdAx.textContent = r.axles ? (r.axles === '2' ? '2 оси' : '1 ось') : '—';
+            const td4 = document.createElement('td'); td4.textContent = r.note || '—';
+
+            const tdStaff = document.createElement('td');
+            const badge = document.createElement('span');
+            badge.className = 'staff-badge';
+            let staffText = 'Принял: ' + (r.author || '—');
+            if (r.done && r.done_by) staffText += ' / Сделал: ' + r.done_by;
+            badge.textContent = staffText;
+            tdStaff.appendChild(badge);
+
+            const td5 = document.createElement('td');
+            const b5 = document.createElement('strong');
+            b5.textContent = val.toLocaleString() + ' ₽';
+            const payBadge = document.createElement('span');
+            payBadge.className = 'pay-badge ' + (payType === 'Безналичный' ? 'pay-card' : 'pay-cash');
+            payBadge.textContent = payType === 'Безналичный' ? '💳 Безнал' : '💵 Наличный';
+            td5.append(b5, document.createElement('br'), payBadge);
+
+            const td6 = document.createElement('td');
+            const box = document.createElement('div'); box.className = 'actions-cell';
+
+            const bDone = document.createElement('button');
+            bDone.className = 'action-btn done-btn';
+            bDone.textContent = r.done ? 'Вернуть' : 'Готово';
+            bDone.onclick = function() { toggleDone(r.id); };
+
+            const bEdit = document.createElement('button');
+            bEdit.className = 'action-btn edit-btn';
+            bEdit.textContent = '✏️';
+            bEdit.onclick = function() { editRecord(r.id); };
+
+            const bDel = document.createElement('button');
+            bDel.className = 'action-btn del-btn';
+            bDel.textContent = '✖';
+            bDel.onclick = function() { deleteRecord(r.id); };
+
+            box.append(bDone, bEdit, bDel);
+            if (r.done) {
+                const chk = document.createElement('span');
+                chk.className = 'status-check';
+                chk.textContent = '✔';
+                box.appendChild(chk);
+            }
+            td6.appendChild(box);
+            tr.append(td1, tdBay, td2, tdAx, td4, tdStaff, td5, td6);
+            list.appendChild(tr);
+        });
+        const bayLabel = filterBay ? ', ' + filterBay : '';
+        totalSumEl.textContent = 'Приход (' + currentPost + bayLabel + '): ' + sum.toLocaleString() + ' ₽ (💵 ' + cashSum.toLocaleString() + ' ₽ / 💳 ' + cardSum.toLocaleString() + ' ₽)';
+    }
+
+    updatePostUI();
+    updateTimeSlots();
+    loadRecords();
+    setInterval(loadRecords, 15000);
+</script>
+</body>
+</html>
