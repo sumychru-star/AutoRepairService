@@ -9,6 +9,14 @@
         body { font-family: system-ui, -apple-system, sans-serif; background: #f4f6f9; color: #333; margin: 0; padding: 20px; overflow-x: hidden; }
         .container { max-width: 1140px; margin: 0 auto; background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
         
+        .auth-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.85); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 20px; }
+        .auth-box { background: #fff; padding: 25px; border-radius: 12px; width: 100%; max-width: 360px; text-align: center; box-shadow: 0 20px 25px rgba(0,0,0,0.25); }
+        .auth-box h2 { margin-top: 0; font-size: 20px; color: #1e293b; }
+        .auth-box p { font-size: 14px; color: #64748b; margin-bottom: 16px; }
+        .auth-box input { margin-bottom: 12px; text-align: center; font-size: 16px; }
+        .auth-box button { background: #2563eb; color: #fff; border: none; font-weight: bold; cursor: pointer; }
+        .auth-err { color: #dc2626; font-size: 13px; margin-top: 10px; display: none; }
+
         .top-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid #e2e8f0; }
         h1 { margin: 0; color: #1e293b; font-size: 22px; }
         .header-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
@@ -30,7 +38,6 @@
         select option:disabled { color: #94a3b8; background: #f1f5f9; }
         input:focus, select:focus { outline: none; border-color: #2563eb; }
         .full-width { grid-column: 1 / -1; }
-        
         .combo-wrapper { position: relative; width: 100%; min-width: 0; height: 42px; }
         .combo-wrapper input { width: 100%; height: 100%; padding-right: 46px; }
         .combo-arrow { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: #64748b; font-size: 12px; pointer-events: none; }
@@ -41,6 +48,7 @@
         .combo-option { padding: 9px 12px; font-size: 14px; cursor: pointer; border-bottom: 1px solid #f1f5f9; }
         .combo-option:last-child { border-bottom: none; }
         .combo-option:hover { background: #eff6ff; color: #1d4ed8; font-weight: 500; }
+
         .form-actions { grid-column: 1 / -1; display: flex; gap: 10px; }
         button.add-btn { flex: 1; background: #4f46e5; color: white; border: none; font-weight: bold; cursor: pointer; box-shadow: 0 2px 6px rgba(79,70,229,0.28); }
         button.add-btn:hover { background: #4338ca; }
@@ -126,6 +134,16 @@
     </style>
 </head>
 <body>
+<div id="authModal" class="auth-overlay">
+    <div class="auth-box">
+        <h2>🔒 Вход в ежедневник</h2>
+        <p>Введите пароль автосервиса один раз, чтобы открыть общую базу</p>
+        <input type="password" id="passInput" placeholder="Пароль цеха">
+        <button type="button" onclick="savePassword()">Войти</button>
+        <div id="authErr" class="auth-err">Неверный пароль или нет связи с базой</div>
+    </div>
+</div>
+
 <div class="container">
     <div class="top-header">
         <h1 id="formTitle">🔧 Запись: Развал-схождение</h1>
@@ -186,6 +204,7 @@
             </select>
             <button type="button" onclick="resetFilter()">Показать все</button>
             <button type="button" onclick="loadRecords()" title="Обновить список">🔄 Обновить</button>
+            <button type="button" onclick="changePassPrompt()" title="Сменить пароль">🔑</button>
             <span class="sync-status" id="syncStatus"></span>
         </div>
         <div class="revenue-wrap">
@@ -217,11 +236,14 @@
     const SUPABASE_KEY = 'sb_publishable_qHdvsmoSxTZPajT1E0pY5A_kt6PPK-w';
     const API_ENDPOINT = SUPABASE_URL + '/rest/v1/records';
 
+    let workshopPass = localStorage.getItem('autoservice_pass') || '';
+
     function getHeaders() {
         const h = {
             'apikey': SUPABASE_KEY,
             'Content-Type': 'application/json',
-            'Prefer': 'return=representation'
+            'Prefer': 'return=representation',
+            'x-service-pass': workshopPass
         };
         if (SUPABASE_KEY.startsWith('eyJ')) {
             h['Authorization'] = 'Bearer ' + SUPABASE_KEY;
@@ -331,7 +353,24 @@
     const cancelEditBtn = document.getElementById('cancelEditBtn');
     const formTitle = document.getElementById('formTitle');
     const syncStatus = document.getElementById('syncStatus');
+    const authModal = document.getElementById('authModal');
+    const passInput = document.getElementById('passInput');
+    const authErr = document.getElementById('authErr');
 
+    function savePassword() {
+        const val = passInput.value.trim();
+        if (!val) return;
+        workshopPass = val;
+        localStorage.setItem('autoservice_pass', workshopPass);
+        authErr.style.display = 'none';
+        loadRecords(true);
+    }
+
+    function changePassPrompt() {
+        passInput.value = '';
+        authErr.style.display = 'none';
+        authModal.style.display = 'flex';
+    }
     function updateTimeSlots(preferredTime) {
         const selectedDate = dateInput.value;
         const selectedBay = baySelect.value;
@@ -408,23 +447,42 @@
         toggleRevBtn.textContent = isRevenueVisible ? 'Скрыть' : 'Приход';
     }
 
-    async function loadRecords() {
+    async function loadRecords(isLoginAttempt) {
+        if (!workshopPass) {
+            authModal.style.display = 'flex';
+            return;
+        }
         syncStatus.textContent = 'Синхронизация...';
         try {
             const res = await fetch(API_ENDPOINT + '?select=*', { headers: getHeaders() });
-            if (!res.ok) {
-                const errText = await res.text();
-                throw new Error('Код ' + res.status + ': ' + errText);
+            if (!res.ok) throw new Error('Код ' + res.status);
+            const data = await res.json();
+            
+            if (isLoginAttempt && data.length === 0) {
+                const testRes = await fetch(API_ENDPOINT + '?limit=1', {
+                    method: 'POST',
+                    headers: getHeaders(),
+                    body: JSON.stringify({ id: 1, date: '2000-01-01', time: '00:00', car: 'test' })
+                });
+                if (!testRes.ok) throw new Error('Неверный пароль');
+                await fetch(API_ENDPOINT + '?id=eq.1', { method: 'DELETE', headers: getHeaders() });
             }
-            records = await res.json();
+
+            authModal.style.display = 'none';
+            records = data;
             records.sort(function(a, b) { return (a.date + a.time).localeCompare(b.date + b.time); });
             updateTimeSlots();
             render();
             syncStatus.style.color = '#16a34a';
-            syncStatus.textContent = 'База актуальна';
+            syncStatus.textContent = 'База защищена и актуальна';
         } catch (err) {
             syncStatus.style.color = '#dc2626';
-            syncStatus.textContent = 'Ошибка: ' + err.message;
+            syncStatus.textContent = 'Ошибка доступа';
+            if (isLoginAttempt) {
+                authErr.style.display = 'block';
+            } else {
+                authModal.style.display = 'flex';
+            }
         }
     }
 
@@ -466,10 +524,10 @@
                     carCtrl.updateClearBtn();
                 }
             }
-            if (!res.ok) throw new Error('Код ' + res.status);
+            if (!res.ok) throw new Error('Неверный пароль или ошибка сети');
             await loadRecords();
         } catch (err) {
-            alert('Ошибка сохранения (' + err.message + ')');
+            alert('Ошибка сохранения: проверьте пароль цеха (кнопка 🔑) или интернет.');
         } finally {
             submitBtn.disabled = false;
         }
@@ -620,7 +678,7 @@
     updatePostUI();
     updateTimeSlots();
     loadRecords();
-    setInterval(loadRecords, 15000);
+    setInterval(function() { if (workshopPass) loadRecords(); }, 15000);
 </script>
 </body>
 </html>
