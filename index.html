@@ -3,196 +3,176 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ежедневник Автосервиса</title>
+    <title>СТО ПУЛЬТ • Управление боксами</title>
     <style>
+        :root {
+            --bg-main: #0f1115;
+            --bg-panel: #171a21;
+            --bg-card: #1e222b;
+            --bg-hover: #262b36;
+            --border: #2e3442;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --accent: #f59e0b;
+            --accent-hover: #d97706;
+            --green: #10b981;
+            --blue: #3b82f6;
+            --red: #ef4444;
+        }
         * { box-sizing: border-box; }
         body {
-            font-family: system-ui, -apple-system, sans-serif;
-            background-color: #d8dee6;
-            color: #1e293b;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: #0f1115;
+            background-image: radial-gradient(#232834 1px, transparent 1px);
+            background-size: 16px 16px;
+            color: var(--text-main);
             margin: 0;
-            padding: 20px;
+            padding: 16px;
             overflow-x: hidden;
         }
-        #wallpaperLayer {
-            position: fixed;
-            inset: 0;
-            z-index: -1;
-            pointer-events: none;
-            background-repeat: repeat;
-            background-position: 0 0;
-        }
-        .container {
-            max-width: 1140px;
-            margin: 0 auto;
-            background: rgba(255, 255, 255, 0.58);
-            backdrop-filter: blur(1.5px);
-            -webkit-backdrop-filter: blur(1.5px);
-            padding: 25px;
-            border-radius: 10px;
-            border: 1px solid rgba(148, 163, 184, 0.65);
-            box-shadow: 0 8px 25px rgba(15, 23, 42, 0.12);
-        }
-        
-        .auth-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.88); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 20px; }
-        .auth-box { background: #fff; padding: 25px; border-radius: 10px; width: 100%; max-width: 360px; text-align: center; border: 1px solid #cbd5e1; box-shadow: 0 20px 25px rgba(0,0,0,0.25); }
-        .auth-box h2 { margin-top: 0; font-size: 20px; color: #0f172a; }
-        .auth-box p { font-size: 14px; color: #475569; margin-bottom: 16px; }
-        .auth-box input { margin-bottom: 12px; text-align: center; font-size: 16px; }
-        .auth-box button { background: #1e293b; color: #fff; border: none; font-weight: bold; cursor: pointer; }
-        .auth-err { color: #b91c1c; font-size: 13px; margin-top: 10px; display: none; }
+        .app-shell { max-width: 1240px; margin: 0 auto; }
 
-        .top-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid rgba(148, 163, 184, 0.55); }
-        h1 { margin: 0; color: #0f172a; font-size: 21px; letter-spacing: -0.2px; }
-        .header-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .auth-screen { position: fixed; inset: 0; background: rgba(9, 11, 15, 0.94); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 20px; }
+        .auth-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; padding: 28px; width: 100%; max-width: 360px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.6); }
+        .auth-card h2 { margin: 0 0 8px; color: var(--accent); font-size: 20px; }
+        .auth-card p { color: var(--text-muted); font-size: 13px; margin: 0 0 18px; }
+        .auth-card input { width: 100%; height: 44px; background: var(--bg-main); border: 1px solid var(--border); color: #fff; border-radius: 8px; text-align: center; font-size: 16px; margin-bottom: 12px; }
+        .auth-card button { width: 100%; height: 44px; background: var(--accent); color: #000; border: none; border-radius: 8px; font-weight: 700; font-size: 15px; cursor: pointer; }
+        .auth-err { color: var(--red); font-size: 13px; margin-top: 10px; display: none; }
+        .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; background: var(--bg-panel); padding: 14px 18px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 14px; }
+        .brand { display: flex; align-items: center; gap: 10px; }
+        .brand-badge { background: var(--accent); color: #000; font-weight: 900; padding: 4px 8px; border-radius: 6px; font-size: 13px; letter-spacing: 0.5px; }
+        .brand h1 { margin: 0; font-size: 18px; font-weight: 700; }
+        .nav-right { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
         
-        .post-tabs { display: flex; gap: 8px; }
-        .post-tab { width: auto; height: 40px; padding: 0 16px; border: 1px solid #cbd5e1; border-radius: 7px; background: rgba(248, 250, 252, 0.78); color: #475569; font-weight: 600; font-size: 14px; cursor: pointer; transition: 0.15s; white-space: nowrap; }
-        .post-tab:hover { background: rgba(226, 232, 240, 0.9); color: #0f172a; }
-        .post-tab.active { background: #1e293b; color: #fff; border-color: #1e293b; box-shadow: 0 2px 4px rgba(15, 23, 42, 0.2); }
+        .dept-switch { display: flex; background: var(--bg-main); padding: 4px; border-radius: 9px; border: 1px solid var(--border); gap: 4px; }
+        .dept-btn { background: transparent; color: var(--text-muted); border: none; padding: 8px 14px; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer; transition: 0.15s; white-space: nowrap; }
+        .dept-btn.active { background: var(--accent); color: #000; }
         
-        .staff-box { display: flex; align-items: center; gap: 8px; background: rgba(241, 245, 249, 0.78); padding: 0 12px; height: 40px; border-radius: 7px; border: 1px solid #cbd5e1; }
-        .staff-box label { font-weight: 600; color: #334155; font-size: 14px; white-space: nowrap; }
-        .staff-box select { height: 30px; font-weight: 600; color: #0f172a; border-color: #94a3b8; width: auto; padding: 0 8px; }
-        
-        .form-grid { display: grid; grid-template-columns: 140px 115px 100px minmax(180px, 1.4fr) 100px 110px 135px; gap: 10px; align-items: stretch; margin-bottom: 20px; background: rgba(241, 245, 249, 0.72); padding: 16px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.65); }
-        
-        input, select, button { width: 100%; min-width: 0; height: 42px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; font-family: inherit; background: rgba(255, 255, 255, 0.85); color: #1e293b; margin: 0; }
-        input[type="date"] { line-height: 40px; }
-        select { cursor: pointer; }
-        select option:disabled { color: #94a3b8; background: #f1f5f9; }
-        input:focus, select:focus { outline: none; border-color: #475569; background: #fff; }
-        .full-width { grid-column: 1 / -1; }
+        .master-pill { display: flex; align-items: center; gap: 8px; background: var(--bg-main); padding: 5px 12px; border-radius: 9px; border: 1px solid var(--border); }
+        .master-pill span { font-size: 13px; color: var(--text-muted); }
+        .master-pill select { background: transparent; color: var(--text-main); border: none; font-weight: 700; font-size: 14px; cursor: pointer; outline: none; }
+        .master-pill select option { background: var(--bg-panel); color: #fff; }
 
+        .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+        .kpi-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+        .kpi-label { font-size: 11px; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px; margin-bottom: 4px; }
+        .kpi-val { font-size: 18px; font-weight: 700; color: var(--text-main); }
+        .kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+        .kpi-toggle { cursor: pointer; user-select: none; }
+        .kpi-toggle:hover { border-color: var(--accent); }
+        .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: var(--bg-panel); padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 14px; }
+        .date-nav { display: flex; align-items: center; gap: 6px; }
+        .tool-btn { height: 38px; padding: 0 12px; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+        .tool-btn:hover { background: var(--bg-hover); }
+        .tool-btn.primary { background: var(--accent); color: #000; border-color: var(--accent); }
+        .tool-btn.primary:hover { background: var(--accent-hover); }
+        .tool-btn.trash-btn { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+        .tool-btn.trash-btn:hover { background: rgba(239, 68, 68, 0.15); }
+        input[type="date"], .search-input { height: 38px; background: var(--bg-main); color: var(--text-main); border: 1px solid var(--border); border-radius: 7px; padding: 0 12px; font-size: 13px; color-scheme: dark; }
+        .search-input { width: 220px; }
+        .search-input:focus { outline: none; border-color: var(--accent); }
 
-        .combo-wrapper { position: relative; width: 100%; min-width: 0; height: 42px; }
-        .combo-wrapper input { width: 100%; height: 100%; padding-right: 46px; }
-        .combo-arrow { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: #64748b; font-size: 12px; pointer-events: none; }
-        .clear-input { position: absolute; right: 25px; top: 50%; transform: translateY(-50%); width: auto; height: auto; background: none; border: none; color: #94a3b8; font-size: 18px; cursor: pointer; padding: 0 4px; display: none; line-height: 1; }
-        .clear-input:hover { color: #1e293b; }
-        .combo-dropdown { position: absolute; top: calc(100% + 4px); left: 0; right: 0; background: #fff; border: 1px solid #94a3b8; border-radius: 6px; box-shadow: 0 10px 15px rgba(0,0,0,0.12); max-height: 220px; overflow-y: auto; z-index: 1000; display: none; }
-        .combo-dropdown.open { display: block; }
-        .combo-option { padding: 9px 12px; font-size: 14px; cursor: pointer; border-bottom: 1px solid #f1f5f9; }
-        .combo-option:last-child { border-bottom: none; }
-        .combo-option:hover { background: #f1f5f9; color: #0f172a; font-weight: 600; }
+        .bay-yinyang-bar { display: none; margin-bottom: 12px; }
+        .yinyang-btn { width: 100%; height: 48px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 4px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; cursor: pointer; position: relative; }
+        .yy-side { height: 38px; border-radius: 8px; display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; font-size: 14px; color: var(--text-muted); transition: 0.2s; }
+        .yy-side.active-b1 { background: var(--blue); color: #fff; box-shadow: 0 2px 8px rgba(59, 130, 246, 0.35); }
+        .yy-side.active-b2 { background: var(--accent); color: #000; box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35); }
+        .yy-center { padding: 0 10px; font-size: 18px; color: var(--text-main); font-weight: 700; }
 
-        .form-actions { grid-column: 1 / -1; display: flex; gap: 10px; }
-        button.add-btn { flex: 1; background: #334155; color: #fff; border: none; font-weight: 600; cursor: pointer; letter-spacing: 0.2px; }
-        button.add-btn:hover { background: #1e293b; }
-        button.add-btn.editing { background: #b45309; }
-        button.cancel-btn { width: auto; background: #64748b; color: #fff; border: none; font-weight: 600; cursor: pointer; display: none; }
-        
-        .controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px; }
-        .filter-group { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-        .filter-group input, .filter-group select, .filter-group button { width: auto; height: 38px; cursor: pointer; background: rgba(255, 255, 255, 0.85); }
-        .filter-group button:hover { background: #f1f5f9; }
-        .sync-status { font-size: 13px; color: #334155; font-weight: 600; }
-        
-        .revenue-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .toggle-rev-btn { width: auto; height: 38px; background: rgba(248, 250, 252, 0.85); color: #334155; border: 1px solid #cbd5e1; font-weight: 600; cursor: pointer; }
-        .toggle-rev-btn:hover { background: #e2e8f0; }
-        .total-box { font-size: 14px; font-weight: 700; background: rgba(241, 245, 249, 0.88); color: #0f172a; border: 1px solid #cbd5e1; padding: 9px 14px; border-radius: 6px; display: none; }
-        
-        table { width: 100%; border-collapse: separate; border-spacing: 0 8px; margin-top: 5px; }
-        th { text-align: left; padding: 10px 12px; background: rgba(241, 245, 249, 0.78); color: #334155; font-size: 13px; text-transform: uppercase; letter-spacing: 0.4px; }
-        th:first-child { border-radius: 6px 0 0 6px; }
-        th:last-child { border-radius: 0 6px 6px 0; }
-        tbody tr { background: rgba(255, 255, 255, 0.72); transition: background 0.15s; }
-        tbody tr:hover { background: rgba(255, 255, 255, 0.92); }
-        td { padding: 12px; border-top: 1px solid rgba(148, 163, 184, 0.65); border-bottom: 1px solid rgba(148, 163, 184, 0.65); font-size: 14px; vertical-align: middle; }
-        td:first-child { border-left: 1px solid rgba(148, 163, 184, 0.65); border-radius: 7px 0 0 7px; }
-        td:last-child { border-right: 1px solid rgba(148, 163, 184, 0.65); border-radius: 0 7px 7px 0; }
-        
-        tr.done-row { background: rgba(235, 244, 238, 0.76); }
-        tr.done-row:hover { background: rgba(235, 244, 238, 0.94); }
-        tr.done-row td { border-top: 1.5px solid #4d7c5b; border-bottom: 1.5px solid #4d7c5b; }
-        tr.done-row td:first-child { border-left: 4px solid #4d7c5b; }
-        tr.done-row td:last-child { border-right: 1.5px solid #4d7c5b; }
-        
-        .time-badge { display: inline-block; background: rgba(226, 232, 240, 0.9); color: #0f172a; border: 1px solid #cbd5e1; font-weight: 700; font-size: 13px; padding: 2px 7px; border-radius: 4px; margin-left: 6px; }
-        .note-box { display: inline-block; background: rgba(248, 246, 240, 0.9); color: #44403c; border: 1px solid #d6d3d1; padding: 4px 9px; border-radius: 5px; font-size: 13px; line-height: 1.35; }
-        .bay-badge { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 4px; display: inline-block; white-space: nowrap; }
-        .bay-1 { background: rgba(226, 232, 240, 0.9); color: #1e293b; border: 1px solid #cbd5e1; }
-        .bay-2 { background: #334155; color: #f8fafc; }
-        .pay-badge { font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 4px; display: inline-block; margin-top: 4px; }
-        .pay-cash { background: rgba(236, 253, 245, 0.92); color: #065f46; border: 1px solid #a7f3d0; }
-        .pay-card { background: rgba(241, 245, 249, 0.92); color: #334155; border: 1px solid #cbd5e1; }
-        .staff-badge { font-size: 12px; color: #334155; background: rgba(241, 245, 249, 0.88); padding: 4px 8px; border-radius: 4px; display: inline-block; line-height: 1.4; }
-        tr.done-row .staff-badge { background: rgba(230, 239, 233, 0.9); color: #2d4f38; }
-        
-        .actions-cell { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
-        .action-btn { width: auto; height: auto; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 500; }
-        .done-btn { background: #3f624c; color: #fff; }
-        .done-btn:hover { background: #2e4a38; }
-        .edit-btn { background: #64748b; color: #fff; }
-        .edit-btn:hover { background: #475569; }
-        .del-btn { background: #991b1b; color: #fff; }
-        .del-btn:hover { background: #7f1d1d; }
-        .status-check { color: #3f624c; font-size: 22px; font-weight: 900; line-height: 1; margin-left: 8px; user-select: none; }
+        .board-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .bay-col { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+        .bay-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--border); }
+        .bay-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+        .bay-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+        .dot-1 { background: var(--blue); }
+        .dot-2 { background: var(--accent); }
+        .bay-count { font-size: 12px; color: var(--text-muted); background: var(--bg-main); padding: 3px 8px; border-radius: 6px; }
 
-        @media (max-width: 768px) {
+        .slot-row { display: flex; align-items: stretch; gap: 10px; margin-bottom: 8px; }
+        .slot-time { width: 54px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: var(--bg-main); border: 1px solid var(--border); border-radius: 8px; font-weight: 700; font-size: 13px; color: var(--text-muted); }
+        .slot-free { flex: 1; border: 1px dashed var(--border); border-radius: 8px; padding: 9px 12px; color: var(--text-muted); font-size: 13px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: 0.15s; }
+        .slot-free:hover { border-color: var(--accent); color: var(--accent); background: rgba(245, 158, 11, 0.06); }
+        .slot-busy { flex: 1; background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid var(--blue); border-radius: 8px; padding: 10px 12px; }
+        .slot-busy.bay2-card { border-left-color: var(--accent); }
+        .slot-busy.is-done { border-left-color: var(--green); background: rgba(16, 185, 129, 0.08); }
+        .slot-busy.is-noshow { border-left-color: var(--red); background: rgba(239, 68, 68, 0.06); }
+        .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 4px; }
+        .car-name { font-weight: 700; font-size: 15px; color: #fff; }
+        .price-tag { font-weight: 700; font-size: 14px; color: var(--accent); white-space: nowrap; }
+        .slot-busy.is-done .price-tag { color: var(--green); }
+        .slot-busy.is-noshow .price-tag { color: var(--text-muted); text-decoration: line-through; }
+        .card-meta { font-size: 12px; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+        .pill { background: var(--bg-main); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--border); }
+        .card-note { background: rgba(245, 158, 11, 0.12); color: #fcd34d; padding: 4px 8px; border-radius: 5px; font-size: 12px; margin-bottom: 8px; display: inline-block; }
+        .card-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+        .mini-btn { padding: 6px 10px; border-radius: 5px; border: none; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+        .btn-done { background: var(--green); color: #000; }
+        .btn-undo { background: #334155; color: #fff; }
+        .btn-noshow { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+        .btn-noshow:hover { background: rgba(245, 158, 11, 0.3); }
+        .btn-edit { background: var(--bg-hover); color: var(--text-main); border: 1px solid var(--border); }
+        .btn-del { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+        .btn-call { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
+        .modal-bg { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); display: none; align-items: center; justify-content: center; z-index: 5000; padding: 14px; }
+        .modal-box { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; width: 100%; max-width: 480px; padding: 20px; box-shadow: 0 20px 35px rgba(0,0,0,0.5); max-height: 90vh; overflow-y: auto; }
+        .modal-box.wide-modal { max-width: 680px; }
+        .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+        .modal-head h3 { margin: 0; font-size: 17px; }
+        .close-x { background: none; border: none; color: var(--text-muted); font-size: 24px; cursor: pointer; line-height: 1; }
+        .m-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .m-full { grid-column: 1 / -1; }
+        .m-field label { display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase; }
+        .m-field input, .m-field select { width: 100%; height: 40px; background: var(--bg-main); color: #fff; border: 1px solid var(--border); border-radius: 7px; padding: 0 10px; font-size: 14px; }
+        .m-submit { width: 100%; height: 42px; background: var(--accent); color: #000; border: none; border-radius: 8px; font-weight: 700; font-size: 15px; cursor: pointer; margin-top: 12px; }
+        .trash-filter-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+
+        .car-ac-wrap { position: relative; }
+        .car-ac-wrap input { padding-right: 34px; }
+        .car-ac-clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); font-size: 18px; cursor: pointer; display: none; padding: 0 4px; }
+        .car-ac-list { position: absolute; top: calc(100% + 4px); left: 0; right: 0; background: var(--bg-card); border: 1px solid var(--accent); border-radius: 8px; max-height: 200px; overflow-y: auto; z-index: 6000; display: none; box-shadow: 0 12px 24px rgba(0,0,0,0.6); }
+        .car-ac-list.open { display: block; }
+        .car-ac-item { padding: 9px 12px; font-size: 14px; cursor: pointer; border-bottom: 1px solid var(--border); color: var(--text-main); }
+        .car-ac-item:last-child { border-bottom: none; }
+        .car-ac-item:hover { background: var(--bg-hover); color: var(--accent); font-weight: 600; }
+
+        @media (max-width: 820px) {
             body { padding: 8px; }
-            .container { padding: 14px; border-radius: 8px; }
-            h1 { font-size: 19px; }
-            .header-controls { width: 100%; flex-direction: column; align-items: stretch; }
-            .post-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
-            .post-tab { width: 100%; padding: 0 6px; font-size: 13px; }
-            .staff-box { width: 100%; justify-content: space-between; }
-            .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px; gap: 8px; }
-            #carCombo, #note, .form-actions { grid-column: 1 / -1; }
-            input, select, button { font-size: 15px; padding: 0 10px; }
-            .controls { flex-direction: column; align-items: stretch; }
-            .filter-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-            .filter-group label { grid-column: 1 / -1; font-size: 14px; font-weight: 500; }
-            .filter-group input, .filter-group select, .filter-group button { width: 100%; }
-            .sync-status { grid-column: 1 / -1; }
-            .revenue-wrap { flex-direction: column; align-items: stretch; }
-            .toggle-rev-btn, .total-box { width: 100%; text-align: center; }
-            table, thead, tbody, tr, td { display: block; width: 100%; }
-            thead { display: none; }
-            tbody tr { border: 1px solid rgba(148, 163, 184, 0.7); border-radius: 8px; padding: 12px; margin-bottom: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.04); }
-            tbody tr.done-row { border: 1.5px solid #4d7c5b; border-left: 4px solid #4d7c5b; background: rgba(235, 244, 238, 0.76); }
-            td, td:first-child, td:last-child, tr.done-row td, tr.done-row td:first-child, tr.done-row td:last-child { border: none !important; border-radius: 0 !important; padding: 4px 0; }
-            td:nth-child(1) { font-size: 15px; color: #1e293b; border-bottom: 1px solid rgba(148, 163, 184, 0.45) !important; padding-bottom: 8px; margin-bottom: 6px; display: flex; align-items: center; }
-            td:nth-child(2) { margin-bottom: 4px; }
-            td:nth-child(3) { font-size: 17px; font-weight: 700; color: #0f172a; }
-            td:nth-child(4) { font-size: 13px; color: #475569; }
-            td:nth-child(5) { margin-top: 4px; }
-            td:nth-child(6) { margin-top: 6px; }
-            td:nth-child(7) { font-size: 18px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(148, 163, 184, 0.65) !important; display: flex; align-items: center; gap: 10px; }
-            td:nth-child(7) br { display: none; }
-            td:nth-child(8) { margin-top: 10px; }
-            .actions-cell { width: 100%; justify-content: space-between; }
-            .done-btn { flex: 1; padding: 10px; font-size: 15px; }
-            .edit-btn, .del-btn { padding: 10px 14px; font-size: 15px; }
+            .kpi-strip { grid-template-columns: 1fr 1fr; }
+            .bay-yinyang-bar { display: block; }
+            .board-grid { grid-template-columns: 1fr; }
+            .bay-col.mobile-hidden { display: none; }
+            .search-input { width: 100%; }
+            .toolbar { flex-direction: column; align-items: stretch; }
+            .date-nav { justify-content: space-between; }
         }
     </style>
 </head>
 <body>
-<div id="wallpaperLayer"></div>
-
-
-<div id="authModal" class="auth-overlay">
-    <div class="auth-box">
-        <h2>🔒 Вход в ежедневник</h2>
-        <p>Введите пароль автосервиса один раз, чтобы открыть общую базу</p>
-        <input type="password" id="passInput" placeholder="Пароль цеха">
-        <button type="button" onclick="savePassword()">Войти</button>
-        <div id="authErr" class="auth-err">Неверный пароль или нет связи с базой</div>
+<div id="authScreen" class="auth-screen">
+    <div class="auth-card">
+        <h2>🔒 СТО ПУЛЬТ • Доступ</h2>
+        <p>Введите пароль автосервиса для входа в смену</p>
+        <input type="password" id="passField" placeholder="Пароль цеха">
+        <button type="button" onclick="applyPass()">Войти в систему</button>
+        <div id="authError" class="auth-err">Неверный пароль или ошибка сети</div>
     </div>
 </div>
 
-<div class="container">
-    <div class="top-header">
-        <h1 id="formTitle">🔧 Запись: Развал-схождение</h1>
-        <div class="header-controls">
-            <div class="post-tabs">
-                <button type="button" class="post-tab active" data-post="Развал-схождение" onclick="switchPost('Развал-схождение')">🔧 Развал-схождение</button>
-                <button type="button" class="post-tab" data-post="Шиномонтаж" onclick="switchPost('Шиномонтаж')">🛞 Шиномонтаж</button>
+<div class="app-shell">
+    <div class="topbar">
+        <div class="brand">
+            <span class="brand-badge">СТО ПУЛЬТ</span>
+            <h1 id="pageHeader">Развал-схождение</h1>
+        </div>
+        <div class="nav-right">
+            <div class="dept-switch">
+                <button type="button" class="dept-btn active" data-dept="Развал-схождение" onclick="changeDept('Развал-схождение')">🔧 Развал</button>
+                <button type="button" class="dept-btn" data-dept="Шиномонтаж" onclick="changeDept('Шиномонтаж')">🛞 Шиномонтаж</button>
             </div>
-            <div class="staff-box">
-                <label for="currentStaff">👤 Мастер:</label>
-                <select id="currentStaff">
+            <div class="master-pill">
+                <span>Мастер:</span>
+                <select id="activeMaster">
                     <option value="Максим">Максим</option>
                     <option value="Павел">Павел</option>
                     <option value="Андрей">Андрей</option>
@@ -201,611 +181,788 @@
         </div>
     </div>
 
-    <form id="bookingForm" class="form-grid">
-        <input type="date" id="date" required>
-        <select id="time" title="Свободное время" required></select>
-        <select id="bay" title="Номер поста" required>
-            <option value="Пост 1" selected>Пост 1</option>
-            <option value="Пост 2">Пост 2</option>
-        </select>
-        <div class="combo-wrapper" id="carCombo">
-            <input type="text" id="car" placeholder="Авто (выбор/ввод)" required autocomplete="off">
-            <button type="button" class="clear-input" title="Очистить">×</button>
-            <span class="combo-arrow">▼</span>
-            <div class="combo-dropdown"></div>
+    <div class="kpi-strip">
+        <div class="kpi-card">
+            <div class="kpi-label">Записей за день</div>
+            <div class="kpi-val" id="kpiTotal">0 / 0</div>
+            <div class="kpi-sub">Выполнено / Всего</div>
         </div>
-        <select id="axles" title="Количество осей" required>
-            <option value="" disabled selected>Осей</option>
-            <option value="1">1 ось</option>
-            <option value="2">2 оси</option>
-        </select>
-        <input type="number" id="price" placeholder="Цена (₽)" min="0" required>
-        <select id="payment" title="Способ оплаты" required>
-            <option value="Наличный" selected>💵 Наличный</option>
-            <option value="Безналичный">💳 Безнал</option>
-        </select>
-        <input type="text" id="note" placeholder="Примечание (госномер, телефон, детали...)" class="full-width">
-        <div class="form-actions">
-            <button type="submit" id="submitBtn" class="add-btn">+ Добавить запись</button>
-            <button type="button" id="cancelEditBtn" class="cancel-btn" onclick="cancelEdit()">Отмена</button>
+        <div class="kpi-card kpi-toggle" onclick="toggleMoney()" title="Нажмите, чтобы показать/скрыть кассу">
+            <div class="kpi-label">Касса за день (нажми)</div>
+            <div class="kpi-val" id="kpiMoney">•••• ₽</div>
+            <div class="kpi-sub" id="kpiMoneySub">Скрыто</div>
         </div>
-    </form>
-
-    <div class="controls">
-        <div class="filter-group">
-            <label>Фильтр:</label>
-            <input type="date" id="filterDate">
-            <select id="filterBay">
-                <option value="">Все посты</option>
-                <option value="Пост 1">Пост 1</option>
-                <option value="Пост 2">Пост 2</option>
-            </select>
-            <button type="button" onclick="resetFilter()">Показать все</button>
-            <button type="button" onclick="loadRecords()" title="Обновить список">🔄 Обновить</button>
-            <button type="button" onclick="changePassPrompt()" title="Сменить пароль">🔑</button>
-            <span class="sync-status" id="syncStatus"></span>
+        <div class="kpi-card">
+            <div class="kpi-label">Загрузка постов</div>
+            <div class="kpi-val" id="kpiBays">П1: 0 • П2: 0</div>
+            <div class="kpi-sub">Машин по боксам</div>
         </div>
-        <div class="revenue-wrap">
-            <div class="total-box" id="totalSum">Итого: 0 ₽</div>
-            <button type="button" id="toggleRevBtn" class="toggle-rev-btn" onclick="toggleRevenue()">Приход</button>
+        <div class="kpi-card">
+            <div class="kpi-label">Выработка мастеров</div>
+            <div class="kpi-val" id="kpiMasters" style="font-size:13px; line-height:1.3;">—</div>
+            <div class="kpi-sub" id="syncLabel">Синхронизация...</div>
+        </div>
+    </div>
+    <div class="toolbar">
+        <div class="date-nav">
+            <button type="button" class="tool-btn" onclick="shiftDate(-1)">◀</button>
+            <input type="date" id="workDate">
+            <button type="button" class="tool-btn" onclick="shiftDate(1)">▶</button>
+            <button type="button" class="tool-btn" onclick="setToday()">Сегодня</button>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <input type="text" id="searchBox" class="search-input" placeholder="🔍 Поиск по авто, номеру, заметке...">
+            <button type="button" class="tool-btn trash-btn" id="trashOpenBtn" onclick="openTrashModal()">🗑 Корзина (0)</button>
+            <button type="button" class="tool-btn" onclick="fetchAll()" title="Обновить">🔄</button>
+            <button type="button" class="tool-btn" onclick="openPassModal()" title="Сменить пароль">🔑</button>
+            <button type="button" class="tool-btn primary" onclick="openModal()">+ Новая запись</button>
         </div>
     </div>
 
-    <table>
-        <thead>
-            <tr>
-                <th>Дата и время</th>
-                <th>Пост</th>
-                <th>Автомобиль</th>
-                <th>Осей</th>
-                <th>Примечание</th>
-                <th>Сотрудники</th>
-                <th>Цена / Оплата</th>
-                <th>Действия</th>
-            </tr>
-        </thead>
-        <tbody id="recordsList"></tbody>
-    </table>
+    <div class="bay-yinyang-bar" id="yinyangBar">
+        <button type="button" class="yinyang-btn" onclick="flipMobileBay()">
+            <span class="yy-side active-b1" id="yySide1">🔵 Пост 1 (0)</span>
+            <span class="yy-center">⇄</span>
+            <span class="yy-side" id="yySide2">🟠 Пост 2 (0)</span>
+        </button>
+    </div>
+
+    <div id="searchResultsWrap" style="display:none; margin-bottom:14px;"></div>
+
+    <div class="board-grid" id="boardGrid">
+        <div class="bay-col" id="colBay1">
+            <div class="bay-header">
+                <div class="bay-title"><span class="bay-dot dot-1"></span> Пост 1</div>
+                <span class="bay-count" id="countBay1">0 авто</span>
+            </div>
+            <div id="listBay1"></div>
+        </div>
+        <div class="bay-col mobile-hidden" id="colBay2">
+            <div class="bay-header">
+                <div class="bay-title"><span class="bay-dot dot-2"></span> Пост 2</div>
+                <span class="bay-count" id="countBay2">0 авто</span>
+            </div>
+            <div id="listBay2"></div>
+        </div>
+    </div>
+</div>
+<div id="entryModal" class="modal-bg">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h3 id="modalTitle">Новая запись</h3>
+            <button type="button" class="close-x" onclick="closeModal()">&times;</button>
+        </div>
+        <form id="entryForm">
+            <div class="m-grid">
+                <div class="m-field">
+                    <label>Дата</label>
+                    <input type="date" id="mDate" required>
+                </div>
+                <div class="m-field">
+                    <label>Время (свободные)</label>
+                    <select id="mTime" required></select>
+                </div>
+                <div class="m-field">
+                    <label>Пост</label>
+                    <select id="mBay" required>
+                        <option value="Пост 1">Пост 1</option>
+                        <option value="Пост 2">Пост 2</option>
+                    </select>
+                </div>
+                <div class="m-field">
+                    <label>Осей</label>
+                    <select id="mAxles" required>
+                        <option value="1">1 ось</option>
+                        <option value="2">2 оси</option>
+                    </select>
+                </div>
+                <div class="m-field m-full">
+                    <label>Автомобиль (поиск на русском/английском или ввод)</label>
+                    <div class="car-ac-wrap" id="carAcWrap">
+                        <input type="text" id="mCar" placeholder="Например: веста, тигго 7, kia rio..." required autocomplete="off">
+                        <button type="button" class="car-ac-clear" id="carAcClear">&times;</button>
+                        <div class="car-ac-list" id="carAcList"></div>
+                    </div>
+                </div>
+                <div class="m-field">
+                    <label>Цена (₽)</label>
+                    <input type="number" id="mPrice" min="0" placeholder="1500" required>
+                </div>
+                <div class="m-field">
+                    <label>Оплата</label>
+                    <select id="mPay" required>
+                        <option value="Наличный">💵 Наличный</option>
+                        <option value="Безналичный">💳 Безнал</option>
+                    </select>
+                </div>
+                <div class="m-field m-full">
+                    <label>Примечание / Телефон клиента</label>
+                    <input type="text" id="mNote" placeholder="Госномер, +79991234567, детали...">
+                </div>
+            </div>
+            <button type="submit" id="mSubmit" class="m-submit">Сохранить запись</button>
+        </form>
+    </div>
+</div>
+
+<div id="trashModal" class="modal-bg">
+    <div class="modal-box wide-modal">
+        <div class="modal-head">
+            <h3>🗑 Корзина (Не приехали)</h3>
+            <button type="button" class="close-x" onclick="closeTrashModal()">&times;</button>
+        </div>
+        <div class="trash-filter-bar">
+            <span style="font-size:13px; color:var(--text-muted);">Фильтр по дате:</span>
+            <input type="date" id="trashDateFilter" onchange="renderTrash()">
+            <button type="button" class="tool-btn" onclick="resetTrashDate()">Все даты</button>
+        </div>
+        <div id="trashList"></div>
+    </div>
 </div>
 
 <script>
-    (function drawServiceWallpaper() {
-        const c = document.createElement('canvas');
-        c.width = 220;
-        c.height = 220;
-        const ctx = c.getContext('2d');
-        ctx.strokeStyle = 'rgba(71, 85, 105, 0.18)';
-        ctx.fillStyle = 'rgba(71, 85, 105, 0.18)';
-        ctx.lineWidth = 2;
-
-        ctx.save();
-        ctx.translate(55, 55);
-        ctx.beginPath();
-        ctx.arc(0, 0, 18, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(0, 0, 7, 0, Math.PI * 2);
-        ctx.stroke();
-        for (let i = 0; i < 8; i++) {
-            ctx.rotate(Math.PI / 4);
-            ctx.fillRect(-3, -24, 6, 6);
-        }
-        ctx.restore();
-
-        ctx.save();
-        ctx.translate(165, 55);
-        ctx.rotate(-Math.PI / 4);
-        ctx.strokeRect(-22, -4, 44, 8);
-        ctx.beginPath();
-        ctx.arc(-26, 0, 10, 0.6, Math.PI * 2 - 0.6);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(26, 0, 10, Math.PI + 0.6, Math.PI - 0.6);
-        ctx.stroke();
-        ctx.restore();
-
-        ctx.save();
-        ctx.translate(55, 165);
-        ctx.beginPath();
-        ctx.arc(0, 0, 22, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(0, 0, 13, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(0, 0, 4, 0, Math.PI * 2);
-        ctx.fill();
-        for (let i = 0; i < 5; i++) {
-            ctx.rotate((Math.PI * 2) / 5);
-            ctx.beginPath();
-            ctx.moveTo(0, 4);
-            ctx.lineTo(0, 13);
-            ctx.stroke();
-        }
-        ctx.restore();
-
-        ctx.save();
-        ctx.translate(165, 165);
-        ctx.rotate(-Math.PI / 8);
-        ctx.font = '700 13px system-ui, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('AUTO SERVICE', 0, -4);
-        ctx.font = '600 10px system-ui, sans-serif';
-        ctx.fillText('РАЗВАЛ • ШИНЫ', 0, 11);
-        ctx.restore();
-
-        const layer = document.getElementById('wallpaperLayer');
-        if (layer) layer.style.backgroundImage = 'url(' + c.toDataURL('image/png') + ')';
-    })();
-
     const PROJECT_ID = 'trsbbgwbelgrcpxezpwr';
     const SUPABASE_URL = 'https://' + PROJECT_ID + '.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_qHdvsmoSxTZPajT1E0pY5A_kt6PPK-w';
-    const API_ENDPOINT = SUPABASE_URL + '/rest/v1/records';
+    const API_URL = SUPABASE_URL + '/rest/v1/records';
+    const NO_SHOW_TAG = '__NO_SHOW__';
 
-    let workshopPass = localStorage.getItem('autoservice_pass') || '';
-
-    function getHeaders() {
-        const h = {
-            'apikey': SUPABASE_KEY,
-            'Content-Type': 'application/json',
-            'Prefer': 'return=representation',
-            'x-service-pass': workshopPass
-        };
-        if (SUPABASE_KEY.startsWith('eyJ')) {
-            h['Authorization'] = 'Bearer ' + SUPABASE_KEY;
-        }
-        return h;
-    }
-
-    const TIME_SLOTS = new Array(
+    const SLOTS = new Array(
         "09:00", "09:30", "10:00", "10:30", "11:00", "11:30",
         "12:00", "12:30", "13:00", "13:30", "14:00", "14:30",
         "15:00", "15:30", "16:00", "16:30", "17:00", "17:30",
         "18:00", "18:30", "19:00", "19:30", "20:00"
     );
 
-    const POPULAR_CARS = new Array(
-        "Lada Granta", "Lada Vesta", "Lada Largus", "Lada Niva Legend", "Lada Niva Travel",
-        "Kia Rio", "Kia Sportage", "Kia Ceed", "Kia K5",
-        "Hyundai Solaris", "Hyundai Creta", "Hyundai Tucson",
-        "Ford Focus", "Ford Fusion", "Ford Mondeo", "Ford Kuga", "Ford Fiesta",
-        "Ford EcoSport", "Ford Explorer", "Ford Transit", "Ford Galaxy", "Ford C-Max",
-        "Volkswagen Polo", "Volkswagen Tiguan", "Volkswagen Passat",
-        "Skoda Octavia", "Skoda Rapid", "Skoda Kodiaq",
-        "Renault Logan", "Renault Sandero", "Renault Duster", "Renault Kaptur",
-        "Toyota Camry", "Toyota RAV4", "Toyota Corolla", "Toyota Land Cruiser",
-        "Nissan Qashqai", "Nissan X-Trail", "Nissan Almera",
-        "Haval Jolion", "Haval F7", "Haval M6",
-        "Chery Tiggo 7 Pro", "Chery Tiggo 4 Pro", "Chery Tiggo 8 Pro",
-        "Geely Coolray", "Geely Monjaro", "Geely Atlas Pro",
-        "Omoda C5", "Changan UNI-K", "Tank 300",
-        "Chevrolet Niva", "Chevrolet Cruze", "Mazda CX-5", "Mitsubishi Outlander",
-        "УАЗ Патриот", "ГАЗель Next"
-    );
+    const CAR_DB = (
+        "Lada Granta|лада гранта,Lada Vesta|лада веста,Lada Largus|лада ларгус,Lada Niva Legend|нива легенда,Lada Niva Travel|нива тревел," +
+        "Lada Aura|лада аура,Lada Iskra|лада искра,Lada Priora|приора,Lada Kalina|калина,Lada XRAY|иксрей,Lada 2114|четырнадцатая,Lada 2110|десятка," +
+        "УАЗ Патриот|uaz patriot,УАЗ Хантер|uaz hunter,УАЗ Буханка|uaz 452,ГАЗель Next|gazelle некст,ГАЗель Бизнес|gazelle,Соболь NN|sobol," +
+        "Москвич 3|moskvich 3,Москвич 6|moskvich 6,Москвич 8|moskvich 8," +
+        "Kia Rio|киа рио,Kia Sportage|киа спортейдж,Kia Ceed|киа сид,Kia K5|киа к5,Kia Cerato|церато,Kia Sorento|соренто,Kia Soul|соул,Kia Seltos|селтос,Kia Optima|оптима,Kia Picanto|пиканто,Kia Carnival|карнивал," +
+        "Hyundai Solaris|хендай солярис,Hyundai Creta|крета,Hyundai Tucson|туссан,Hyundai Elantra|элантра,Hyundai Santa Fe|санта фе,Hyundai Sonata|соната,Hyundai i30|ай30,Hyundai ix35|айикс35,Hyundai Palisade|палисад," +
+        "Solaris HS|солярис хс,Solaris HC|солярис хц,Solaris KRS|солярис крс,Solaris KRX|солярис крх," +
+        "Toyota Camry|тойота камри,Toyota RAV4|рав4 рав 4,Toyota Corolla|королла,Toyota Land Cruiser 200|крузак 200,Toyota Land Cruiser 300|крузак 300,Toyota Land Cruiser Prado|прадо,Toyota Hilux|хайлюкс,Toyota Highlander|хайлендер,Toyota C-HR|схр,Toyota Alphard|альфард," +
+        "Nissan Qashqai|ниссан кашкай,Nissan X-Trail|икстрейл,Nissan Almera|альмера,Nissan Juke|жук,Nissan Terrano|террано,Nissan Murano|мурано,Nissan Teana|теана,Nissan Note|ноут," +
+        "Mazda CX-5|мазда сх5,Mazda 3|мазда 3,Mazda 6|мазда 6,Mazda CX-9|мазда сх9,Mazda CX-30|мазда сх30," +
+        "Mitsubishi Outlander|митсубиси аутлендер,Mitsubishi Lancer|лансер,Mitsubishi Pajero Sport|паджеро спорт,Mitsubishi ASX|асх,Mitsubishi L200|л200," +
+        "Honda CR-V|хонда срв,Honda Civic|цивик,Honda Accord|аккорд,Honda Stepwgn|степвагон,Honda Freed|фрид,Honda Fit|фит," +
+        "Subaru Forester|субару форестер,Subaru Outback|аутбек,Subaru XV|иксви,Subaru Impreza|импреза," +
+        "Suzuki Grand Vitara|сузуки гранд витара,Suzuki SX4|сх4,Suzuki Jimny|джимни,Suzuki Vitara|витара," +
+        "Lexus RX|лексус рх,Lexus NX|нх,Lexus LX|лх,Lexus ES|ес,Lexus GX|гх," +
+        "Volkswagen Polo|фольксваген поло,Volkswagen Tiguan|тигуан,Volkswagen Passat|пассат,Volkswagen Jetta|джетта,Volkswagen Touareg|туарег,Volkswagen Golf|гольф,Volkswagen Transporter|транспортер,Volkswagen Caravelle|каравелла,Volkswagen Taos|таос," +
+        "Skoda Octavia|шкода октавия,Skoda Rapid|рапид,Skoda Kodiaq|кодиак,Skoda Karoq|карок,Skoda Superb|суперб,Skoda Yeti|йети," +
+        "Renault Logan|рено логан,Renault Sandero|сандеро,Renault Duster|дастер,Renault Kaptur|каптур,Renault Arkana|аркана,Renault Megane|меган,Renault Fluence|флюенс,Renault Kangoo|кангу," +
+        "Ford Focus|форд фокус,Ford Fusion|фьюжн,Ford Mondeo|мондео,Ford Kuga|куга,Ford Fiesta|фиеста,Ford EcoSport|экоспорт,Ford Explorer|эксплорер,Ford Transit|транзит,Ford Galaxy|гэлакси,Ford C-Max|симакс," +
+        "Chevrolet Niva|шевроле нива шнива,Chevrolet Cruze|круз,Chevrolet Aveo|авео,Chevrolet Lacetti|лачетти,Chevrolet Captiva|каптива,Chevrolet Cobalt|кобальт,Chevrolet Tahoe|тахо," +
+        "Opel Astra|опель астра,Opel Mokka|мокка,Opel Zafira|зафира,Opel Insignia|инсигния,Opel Antara|антара,Opel Corsa|корса," +
+        "Peugeot 308|пежо 308,Peugeot 408|пежо 408,Peugeot 3008|пежо 3008,Peugeot Partner|партнер,Peugeot Boxer|боксер," +
+        "Citroen C4|ситроен с4,Citroen Berlingo|берлинго,Citroen C5 Aircross|с5 эйркросс,Citroen Jumper|джампер," +
+        "BMW 3 Series|бмв 3 трешка,BMW 5 Series|бмв 5 пятерка,BMW X3|бмв х3,BMW X5|бмв х5,BMW X6|бмв х6,BMW X1|бмв х1," +
+        "Mercedes-Benz C-Class|мерседес ц,Mercedes-Benz E-Class|мерседес е,Mercedes-Benz GLC|глц,Mercedes-Benz GLE|гле,Mercedes-Benz Sprinter|спринтер," +
+        "Audi A4|ауди а4,Audi A6|ауди а6,Audi Q5|ауди ку5,Audi Q7|ауди ку7,Audi Q3|ауди ку3," +
+        "Haval Jolion|хавал джолион жулион,Haval F7|хавал ф7,Haval F7x|ф7х,Haval M6|хавал м6,Haval Dargo|дарго,Haval H3|хавал н3,Haval H5|хавал н5,Haval H9|хавал н9," +
+        "Chery Tiggo 4 Pro|чери тигго 4 про,Chery Tiggo 7 Pro Max|тигго 7 про макс,Chery Tiggo 8 Pro Max|тигго 8 про макс,Chery Arrizo 8|арризо 8,Chery Tiggo 9|тигго 9," +
+        "Geely Coolray|джили кулрей,Geely Monjaro|монжаро монджаро,Geely Atlas Pro|атлас про,Geely Tugella|тугелла,Geely Emgrand|эмгранд,Geely Cityray|ситирей,Geely Okavango|окаванго,Geely Preface|префейс," +
+        "Belgee X50|белджи х50,Belgee X70|белджи х70,Belgee S50|белджи с50," +
+        "Omoda C5|омода с5,Omoda S5|омода с5 седан,Omoda C7|омода с7," +
+        "Jaecoo J7|джейку дж7,Jaecoo J8|джейку дж8," +
+        "Exeed LX|эксид лх,Exeed TXL|эксид тхл,Exeed VX|эксид вх,Exeed RX|эксид рх," +
+        "Changan UNI-K|чанган юник,Changan UNI-V|юнив,Changan UNI-S|юнис cs55,Changan CS35 Plus|цс35,Changan CS75 Plus|цс75,Changan Hunter Plus|хантер," +
+        "Tank 300|танк 300,Tank 400|танк 400,Tank 500|танк 500," +
+        "Jetour Dashing|джетур дашинг,Jetour X70 Plus|джетур х70,Jetour X90 Plus|джетур х90,Jetour T2|джетур т2," +
+        "GAC GS8|гак гс8,GAC GS3|гак гс3,GAC M8|гак м8," +
+        "Voyah Free|воя фри,Voyah Dream|воя дрим,LiXiang L7|лисян л7,LiXiang L9|лисян л9,LiXiang L6|лисян л6,Zeekr 001|зикр 001"
+    ).split(',').map(function(entry) {
+        const parts = entry.split('|');
+        return { name: parts[0], alias: (parts[0] + ' ' + (parts[1] || '')).toLowerCase() };
+    });
 
+    let passCode = localStorage.getItem('autoservice_pass') || '';
+    let activeDept = localStorage.getItem('autoservice_post') || 'Развал-схождение';
+    let mobileBay = localStorage.getItem('autoservice_mobile_bay') || 'Пост 1';
+    let allRecords = new Array();
+    let editRecordId = null;
+    let showCash = false;
 
-    let currentPost = localStorage.getItem('autoservice_post') || 'Развал-схождение';
+    const workDateEl = document.getElementById('workDate');
+    const masterEl = document.getElementById('activeMaster');
+    const searchEl = document.getElementById('searchBox');
+    const todayStr = new Date().toISOString().split('T').shift();
+    workDateEl.value = todayStr;
 
-    const staffSelect = document.getElementById('currentStaff');
-    function loadStaffForPost() {
-        const saved = localStorage.getItem('autoservice_staff_' + currentPost);
-        if (saved) {
-            staffSelect.value = saved;
-        } else {
-            staffSelect.value = currentPost === 'Шиномонтаж' ? 'Андрей' : 'Максим';
-        }
+    function isNoShow(r) {
+        return r && r.done_by === NO_SHOW_TAG;
     }
-    loadStaffForPost();
 
-    staffSelect.onchange = function() {
-        localStorage.setItem('autoservice_staff_' + currentPost, staffSelect.value);
-    };
+    function headers() {
+        const h = {
+            'apikey': SUPABASE_KEY,
+            'Content-Type': 'application/json',
+            'Prefer': 'return=representation',
+            'x-service-pass': passCode
+        };
+        if (SUPABASE_KEY.startsWith('eyJ')) h['Authorization'] = 'Bearer ' + SUPABASE_KEY;
+        return h;
+    }
 
-    function setupCombobox(wrapperId, optionsList) {
-        const wrapper = document.getElementById(wrapperId);
-        const input = wrapper.querySelector('input');
-        const clearBtn = wrapper.querySelector('.clear-input');
-        const dropdown = wrapper.querySelector('.combo-dropdown');
+    (function initCarAutocomplete() {
+        const inp = document.getElementById('mCar');
+        const list = document.getElementById('carAcList');
+        const clr = document.getElementById('carAcClear');
 
-        function updateClearBtn() { clearBtn.style.display = input.value ? 'block' : 'none'; }
-        function renderOptions(items) {
-            dropdown.innerHTML = '';
-            if (!items.length) { dropdown.classList.remove('open'); return; }
-            items.forEach(function(item) {
+        function getCustomCars() {
+            try { return JSON.parse(localStorage.getItem('autoservice_custom_cars') || '[]'); }
+            catch (e) { return new Array(); }
+        }
+
+        function renderList(q) {
+            const term = (q || '').toLowerCase().trim();
+            list.innerHTML = '';
+            const custom = getCustomCars().map(function(n) { return { name: n, alias: n.toLowerCase() }; });
+            const pool = custom.concat(CAR_DB);
+            const seen = {};
+            const matches = [];
+
+            pool.forEach(function(item) {
+                if (seen[item.name]) return;
+                if (!term || item.alias.includes(term)) {
+                    seen[item.name] = true;
+                    matches.push(item.name);
+                }
+            });
+
+            if (!matches.length) {
+                list.classList.remove('open');
+                return;
+            }
+
+            matches.slice(0, 35).forEach(function(name) {
                 const div = document.createElement('div');
-                div.className = 'combo-option';
-                div.textContent = item;
+                div.className = 'car-ac-item';
+                div.textContent = name;
                 div.onmousedown = function(e) {
                     e.preventDefault();
-                    input.value = item + ' ';
-                    updateClearBtn();
-                    dropdown.classList.remove('open');
-                    input.focus();
+                    inp.value = name + ' ';
+                    clr.style.display = 'block';
+                    list.classList.remove('open');
+                    inp.focus();
                 };
-                dropdown.appendChild(div);
+                list.appendChild(div);
             });
-            dropdown.classList.add('open');
+            list.classList.add('open');
         }
-        input.onfocus = function() { renderOptions(optionsList); };
-        input.onclick = function() { renderOptions(optionsList); };
-        input.oninput = function() {
-            updateClearBtn();
-            const q = input.value.toLowerCase().trim();
-            renderOptions(optionsList.filter(function(i) { return i.toLowerCase().includes(q); }));
+
+        inp.onfocus = function() { renderList(inp.value); };
+        inp.onclick = function() { renderList(inp.value); };
+        inp.oninput = function() {
+            clr.style.display = inp.value ? 'block' : 'none';
+            renderList(inp.value);
         };
-        clearBtn.onclick = function() { input.value = ''; updateClearBtn(); input.focus(); renderOptions(optionsList); };
-        document.addEventListener('click', function(e) { if (!wrapper.contains(e.target)) dropdown.classList.remove('open'); });
-        return { updateClearBtn: updateClearBtn };
-    }
-
-    const carCtrl = setupCombobox('carCombo', POPULAR_CARS);
-
-    let records = new Array();
-    let editingId = null;
-    let isRevenueVisible = false;
-
-    const today = new Date().toISOString().split('T').shift();
-    const dateInput = document.getElementById('date');
-    const timeSelect = document.getElementById('time');
-    const baySelect = document.getElementById('bay');
-    const paymentSelect = document.getElementById('payment');
-    dateInput.value = today;
-
-    const form = document.getElementById('bookingForm');
-    const list = document.getElementById('recordsList');
-    const filterInput = document.getElementById('filterDate');
-    const filterBayInput = document.getElementById('filterBay');
-    const totalSumEl = document.getElementById('totalSum');
-    const toggleRevBtn = document.getElementById('toggleRevBtn');
-    const submitBtn = document.getElementById('submitBtn');
-    const cancelEditBtn = document.getElementById('cancelEditBtn');
-    const formTitle = document.getElementById('formTitle');
-    const syncStatus = document.getElementById('syncStatus');
-    const authModal = document.getElementById('authModal');
-    const passInput = document.getElementById('passInput');
-    const authErr = document.getElementById('authErr');
-
-    function savePassword() {
-        const val = passInput.value.trim();
-        if (!val) return;
-        workshopPass = val;
-        localStorage.setItem('autoservice_pass', workshopPass);
-        authErr.style.display = 'none';
-        loadRecords(true);
-    }
-
-    function changePassPrompt() {
-        passInput.value = '';
-        authErr.style.display = 'none';
-        authModal.style.display = 'flex';
-    }
-
-
-    function updateTimeSlots(preferredTime) {
-        const selectedDate = dateInput.value;
-        const selectedBay = baySelect.value;
-        const prevValue = preferredTime || timeSelect.value;
-
-        const busyMap = {};
-        records.forEach(function(r) {
-            if (r.id === editingId) return;
-            const postMatch = (r.repair || 'Развал-схождение') === currentPost;
-            const dateMatch = r.date === selectedDate;
-            const bayMatch = (r.post || 'Пост 1') === selectedBay;
-            if (postMatch && dateMatch && bayMatch) {
-                busyMap[r.time] = r.car;
+        clr.onclick = function() {
+            inp.value = '';
+            clr.style.display = 'none';
+            inp.focus();
+            renderList('');
+        };
+        document.addEventListener('click', function(e) {
+            if (!document.getElementById('carAcWrap').contains(e.target)) {
+                list.classList.remove('open');
             }
         });
+    })();
 
-        timeSelect.innerHTML = '';
-        let firstFree = null;
-        let canKeepPrev = false;
-
-        TIME_SLOTS.forEach(function(slot) {
-            const opt = document.createElement('option');
-            opt.value = slot;
-            if (busyMap[slot]) {
-                opt.disabled = true;
-                opt.textContent = slot + ' — Занято (' + busyMap[slot] + ')';
-            } else {
-                opt.textContent = slot;
-                if (!firstFree) firstFree = slot;
-                if (slot === prevValue) canKeepPrev = true;
-            }
-            timeSelect.appendChild(opt);
-        });
-
-        if (canKeepPrev) {
-            timeSelect.value = prevValue;
-        } else if (firstFree) {
-            timeSelect.value = firstFree;
-        } else {
-            const fullOpt = document.createElement('option');
-            fullOpt.value = '';
-            fullOpt.disabled = true;
-            fullOpt.selected = true;
-            fullOpt.textContent = 'Нет свободного времени';
-            timeSelect.prepend(fullOpt);
-        }
-    }
-
-    dateInput.onchange = function() { updateTimeSlots(); };
-    baySelect.onchange = function() { updateTimeSlots(); };
-
-    function updatePostUI() {
-        document.querySelectorAll('.post-tab').forEach(function(btn) {
-            btn.classList.toggle('active', btn.dataset.post === currentPost);
-        });
-        if (!editingId) {
-            formTitle.textContent = (currentPost === 'Шиномонтаж' ? '🛞 Запись: ' : '🔧 Запись: ') + currentPost;
-        }
-    }
-
-    function switchPost(postName) {
-        if (editingId) cancelEdit();
-        currentPost = postName;
-        localStorage.setItem('autoservice_post', currentPost);
-        loadStaffForPost();
-        updatePostUI();
-        updateTimeSlots();
-        render();
-    }
-
-    function toggleRevenue() {
-        isRevenueVisible = !isRevenueVisible;
-        totalSumEl.style.display = isRevenueVisible ? 'block' : 'none';
-        toggleRevBtn.textContent = isRevenueVisible ? 'Скрыть' : 'Приход';
-    }
-
-    async function loadRecords(isLoginAttempt) {
-        if (!workshopPass) {
-            authModal.style.display = 'flex';
-            return;
-        }
-        syncStatus.textContent = 'Синхронизация...';
+    function saveCustomCarName(fullText) {
+        const clean = (fullText || '').trim();
+        if (!clean) return;
+        const exists = CAR_DB.some(function(c) { return clean.toLowerCase().startsWith(c.name.toLowerCase()); });
+        if (exists) return;
         try {
-            const res = await fetch(API_ENDPOINT + '?select=*', { headers: getHeaders() });
-            if (!res.ok) throw new Error('Код ' + res.status);
-            const data = await res.json();
-            
-            if (isLoginAttempt && data.length === 0) {
-                const testRes = await fetch(API_ENDPOINT + '?limit=1', {
-                    method: 'POST',
-                    headers: getHeaders(),
+            const arr = JSON.parse(localStorage.getItem('autoservice_custom_cars') || '[]');
+            if (!arr.includes(clean)) {
+                arr.unshift(clean);
+                localStorage.setItem('autoservice_custom_cars', JSON.stringify(arr.slice(0, 50)));
+            }
+        } catch (e) {}
+    }
+
+    function syncMaster() {
+        const saved = localStorage.getItem('autoservice_staff_' + activeDept);
+        masterEl.value = saved ? saved : (activeDept === 'Шиномонтаж' ? 'Андрей' : 'Максим');
+    }
+    syncMaster();
+    masterEl.onchange = function() {
+        localStorage.setItem('autoservice_staff_' + activeDept, masterEl.value);
+    };
+
+    function updateMobileBayUI() {
+        const isB2 = mobileBay === 'Пост 2';
+        document.getElementById('colBay1').classList.toggle('mobile-hidden', isB2);
+        document.getElementById('colBay2').classList.toggle('mobile-hidden', !isB2);
+        document.getElementById('yySide1').className = 'yy-side' + (!isB2 ? ' active-b1' : '');
+        document.getElementById('yySide2').className = 'yy-side' + (isB2 ? ' active-b2' : '');
+    }
+
+    function flipMobileBay() {
+        mobileBay = (mobileBay === 'Пост 1') ? 'Пост 2' : 'Пост 1';
+        localStorage.setItem('autoservice_mobile_bay', mobileBay);
+        updateMobileBayUI();
+    }
+
+    function changeDept(dept) {
+        activeDept = dept;
+        localStorage.setItem('autoservice_post', activeDept);
+        syncMaster();
+        document.querySelectorAll('.dept-btn').forEach(function(b) {
+            b.classList.toggle('active', b.dataset.dept === activeDept);
+        });
+        document.getElementById('pageHeader').textContent = activeDept;
+        renderBoard();
+    }
+
+    function shiftDate(days) {
+        const d = new Date(workDateEl.value || todayStr);
+        d.setDate(d.getDate() + days);
+        workDateEl.value = d.toISOString().split('T').shift();
+        renderBoard();
+    }
+
+    function setToday() {
+        workDateEl.value = todayStr;
+        renderBoard();
+    }
+
+    workDateEl.onchange = renderBoard;
+    searchEl.oninput = renderBoard;
+
+    function toggleMoney() {
+        showCash = !showCash;
+        renderBoard();
+    }
+
+    function openPassModal() {
+        document.getElementById('passField').value = '';
+        document.getElementById('authError').style.display = 'none';
+        document.getElementById('authScreen').style.display = 'flex';
+    }
+
+    function applyPass() {
+        const v = document.getElementById('passField').value.trim();
+        if (!v) return;
+        passCode = v;
+        localStorage.setItem('autoservice_pass', passCode);
+        fetchAll(true);
+    }
+
+    async function fetchAll(isLogin) {
+        if (!passCode) { openPassModal(); return; }
+        const lbl = document.getElementById('syncLabel');
+        lbl.textContent = 'Обновление...';
+        try {
+            const res = await fetch(API_URL + '?select=*', { headers: headers() });
+            if (!res.ok) throw new Error('err');
+            const rows = await res.json();
+            if (isLogin && rows.length === 0) {
+                const chk = await fetch(API_URL, {
+                    method: 'POST', headers: headers(),
                     body: JSON.stringify({ id: 1, date: '2000-01-01', time: '00:00', car: 'test' })
                 });
-                if (!testRes.ok) throw new Error('Неверный пароль');
-                await fetch(API_ENDPOINT + '?id=eq.1', { method: 'DELETE', headers: getHeaders() });
+                if (!chk.ok) throw new Error('bad_pass');
+                await fetch(API_URL + '?id=eq.1', { method: 'DELETE', headers: headers() });
             }
-
-            authModal.style.display = 'none';
-            records = data;
-            records.sort(function(a, b) { return (a.date + a.time).localeCompare(b.date + b.time); });
-            updateTimeSlots();
-            render();
-            syncStatus.style.color = '#15803d';
-            syncStatus.textContent = 'База защищена и актуальна';
-        } catch (err) {
-            syncStatus.style.color = '#b91c1c';
-            syncStatus.textContent = 'Ошибка доступа';
-            if (isLoginAttempt) {
-                authErr.style.display = 'block';
-            } else {
-                authModal.style.display = 'flex';
-            }
+            document.getElementById('authScreen').style.display = 'none';
+            allRecords = rows;
+            renderBoard();
+            if (document.getElementById('trashModal').style.display === 'flex') renderTrash();
+            lbl.style.color = '#10b981';
+            lbl.textContent = 'Онлайн • Защищено';
+        } catch (e) {
+            lbl.style.color = '#ef4444';
+            lbl.textContent = 'Нет доступа';
+            if (isLogin) document.getElementById('authError').style.display = 'block';
+            else openPassModal();
         }
     }
 
-    form.onsubmit = async function(e) {
+    function fillModalSlots(keepTime) {
+        const dVal = document.getElementById('mDate').value;
+        const bVal = document.getElementById('mBay').value;
+        const busy = {};
+        allRecords.forEach(function(r) {
+            if (r.id === editRecordId || isNoShow(r)) return;
+            if ((r.repair || 'Развал-схождение') === activeDept && r.date === dVal && (r.post || 'Пост 1') === bVal) {
+                busy[r.time] = true;
+            }
+        });
+        const sel = document.getElementById('mTime');
+        sel.innerHTML = '';
+        SLOTS.forEach(function(s) {
+            if (!busy[s]) {
+                const o = document.createElement('option');
+                o.value = s;
+                o.textContent = s;
+                sel.appendChild(o);
+            }
+        });
+        if (keepTime) sel.value = keepTime;
+    }
+
+    document.getElementById('mDate').onchange = function() { fillModalSlots(); };
+    document.getElementById('mBay').onchange = function() { fillModalSlots(); };
+
+    function openModal(presetBay, presetTime) {
+        editRecordId = null;
+        document.getElementById('modalTitle').textContent = 'Новая запись • ' + activeDept;
+        document.getElementById('mSubmit').textContent = 'Добавить в график';
+        document.getElementById('entryForm').reset();
+        document.getElementById('carAcClear').style.display = 'none';
+        document.getElementById('mDate').value = workDateEl.value || todayStr;
+        document.getElementById('mBay').value = presetBay || mobileBay || 'Пост 1';
+        fillModalSlots(presetTime);
+        document.getElementById('entryModal').style.display = 'flex';
+    }
+
+    function openEdit(id) {
+        const r = allRecords.find(function(x) { return x.id === id; });
+        if (!r) return;
+        editRecordId = id;
+        document.getElementById('modalTitle').textContent = 'Редактировать запись';
+        document.getElementById('mSubmit').textContent = 'Сохранить изменения';
+        document.getElementById('mDate').value = r.date;
+        document.getElementById('mBay').value = r.post || 'Пост 1';
+        fillModalSlots(r.time);
+        document.getElementById('mAxles').value = r.axles || '1';
+        document.getElementById('mCar').value = r.car;
+        document.getElementById('carAcClear').style.display = r.car ? 'block' : 'none';
+        document.getElementById('mPrice').value = r.price;
+        document.getElementById('mPay').value = r.payment || 'Наличный';
+        document.getElementById('mNote').value = r.note || '';
+        document.getElementById('entryModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+        document.getElementById('entryModal').style.display = 'none';
+        editRecordId = null;
+    }
+
+    function openTrashModal() {
+        document.getElementById('trashDateFilter').value = '';
+        renderTrash();
+        document.getElementById('trashModal').style.display = 'flex';
+    }
+
+    function closeTrashModal() {
+        document.getElementById('trashModal').style.display = 'none';
+    }
+
+    function resetTrashDate() {
+        document.getElementById('trashDateFilter').value = '';
+        renderTrash();
+    }
+
+    document.getElementById('entryForm').onsubmit = async function(e) {
         e.preventDefault();
-        if (!timeSelect.value) {
-            alert('На выбранный пост и дату нет свободного времени!');
-            return;
-        }
-        submitBtn.disabled = true;
-        const selectedBay = baySelect.value;
-        const data = {
-            date: dateInput.value,
-            time: timeSelect.value,
-            post: selectedBay,
-            car: document.getElementById('car').value.trim(),
-            axles: document.getElementById('axles').value,
-            repair: currentPost,
-            price: Number(document.getElementById('price').value),
-            payment: paymentSelect.value,
-            note: document.getElementById('note').value.trim()
+        const btn = document.getElementById('mSubmit');
+        btn.disabled = true;
+        const carVal = document.getElementById('mCar').value.trim();
+        saveCustomCarName(carVal);
+        const payload = {
+            date: document.getElementById('mDate').value,
+            time: document.getElementById('mTime').value,
+            post: document.getElementById('mBay').value,
+            axles: document.getElementById('mAxles').value,
+            car: carVal,
+            price: Number(document.getElementById('mPrice').value),
+            payment: document.getElementById('mPay').value,
+            note: document.getElementById('mNote').value.trim(),
+            repair: activeDept
         };
         try {
             let res;
-            if (editingId) {
-                res = await fetch(API_ENDPOINT + '?id=eq.' + editingId, { method: 'PATCH', headers: getHeaders(), body: JSON.stringify(data) });
-                if (res.ok) cancelEdit();
+            if (editRecordId) {
+                res = await fetch(API_URL + '?id=eq.' + editRecordId, { method: 'PATCH', headers: headers(), body: JSON.stringify(payload) });
             } else {
-                data.id = Date.now();
-                data.done = false;
-                data.author = staffSelect.value;
-                data.done_by = '';
-                res = await fetch(API_ENDPOINT, { method: 'POST', headers: getHeaders(), body: JSON.stringify(data) });
-                if (res.ok) {
-                    form.reset();
-                    dateInput.value = today;
-                    baySelect.value = selectedBay;
-                    paymentSelect.value = 'Наличный';
-                    carCtrl.updateClearBtn();
-                }
+                payload.id = Date.now();
+                payload.done = false;
+                payload.author = masterEl.value;
+                payload.done_by = '';
+                res = await fetch(API_URL, { method: 'POST', headers: headers(), body: JSON.stringify(payload) });
             }
-            if (!res.ok) throw new Error('Неверный пароль или ошибка сети');
-            await loadRecords();
+            if (!res.ok) throw new Error('err');
+            closeModal();
+            await fetchAll();
         } catch (err) {
-            alert('Ошибка сохранения: проверьте пароль цеха (кнопка 🔑) или интернет.');
+            alert('Ошибка сохранения. Проверьте пароль (🔑) или сеть.');
         } finally {
-            submitBtn.disabled = false;
+            btn.disabled = false;
         }
     };
 
-
-    function editRecord(id) {
-        const r = records.find(function(x) { return x.id === id; });
+    async function setDone(id) {
+        const r = allRecords.find(function(x) { return x.id === id; });
         if (!r) return;
-        editingId = id;
-        dateInput.value = r.date;
-        baySelect.value = r.post || 'Пост 1';
-        updateTimeSlots(r.time);
-        document.getElementById('car').value = r.car;
-        document.getElementById('axles').value = r.axles || '';
-        document.getElementById('price').value = r.price;
-        paymentSelect.value = r.payment || 'Наличный';
-        document.getElementById('note').value = r.note;
-        carCtrl.updateClearBtn();
-        formTitle.textContent = '✏️ Редактирование (' + currentPost + ')';
-        submitBtn.textContent = 'Сохранить изменения';
-        submitBtn.classList.add('editing');
-        cancelEditBtn.style.display = 'block';
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function cancelEdit() {
-        editingId = null;
-        form.reset();
-        dateInput.value = today;
-        baySelect.value = 'Пост 1';
-        paymentSelect.value = 'Наличный';
-        carCtrl.updateClearBtn();
-        updatePostUI();
-        updateTimeSlots();
-        submitBtn.textContent = '+ Добавить запись';
-        submitBtn.classList.remove('editing');
-        cancelEditBtn.style.display = 'none';
-    }
-
-    filterInput.onchange = render;
-    filterBayInput.onchange = render;
-    function resetFilter() { filterInput.value = ''; filterBayInput.value = ''; render(); }
-
-    async function toggleDone(id) {
-        const r = records.find(function(x) { return x.id === id; });
-        if (!r) return;
-        const newDone = !r.done;
-        const payload = { done: newDone, done_by: newDone ? staffSelect.value : '' };
-        await fetch(API_ENDPOINT + '?id=eq.' + id, { method: 'PATCH', headers: getHeaders(), body: JSON.stringify(payload) });
-        await loadRecords();
-    }
-
-    async function deleteRecord(id) {
-        if (confirm('Удалить эту запись?')) {
-            if (editingId === id) cancelEdit();
-            await fetch(API_ENDPOINT + '?id=eq.' + id, { method: 'DELETE', headers: getHeaders() });
-            await loadRecords();
-        }
-    }
-
-    function render() {
-        list.innerHTML = '';
-        let sum = 0, cashSum = 0, cardSum = 0;
-        const filterDate = filterInput.value;
-        const filterBay = filterBayInput.value;
-        
-        const filtered = records.filter(function(r) {
-            const postMatch = (r.repair || 'Развал-схождение') === currentPost;
-            const dateMatch = filterDate ? r.date === filterDate : true;
-            const bayMatch = filterBay ? (r.post || 'Пост 1') === filterBay : true;
-            return postMatch && dateMatch && bayMatch;
+        const nextState = !r.done;
+        await fetch(API_URL + '?id=eq.' + id, {
+            method: 'PATCH', headers: headers(),
+            body: JSON.stringify({ done: nextState, done_by: nextState ? masterEl.value : '' })
         });
+        await fetchAll();
+    }
 
-        filtered.forEach(function(r) {
-            const val = Number(r.price || 0);
-            const payType = r.payment || 'Наличный';
-            sum += val;
-            if (payType === 'Безналичный') cardSum += val;
-            else cashSum += val;
+    async function markNoShow(id) {
+        if (!confirm('Клиент не приехал? Запись уйдет в корзину, а время освободится.')) return;
+        await fetch(API_URL + '?id=eq.' + id, {
+            method: 'PATCH', headers: headers(),
+            body: JSON.stringify({ done: false, done_by: NO_SHOW_TAG })
+        });
+        await fetchAll();
+    }
 
-            const tr = document.createElement('tr');
-            if (r.done) tr.classList.add('done-row');
+    async function restoreFromTrash(id) {
+        await fetch(API_URL + '?id=eq.' + id, {
+            method: 'PATCH', headers: headers(),
+            body: JSON.stringify({ done: false, done_by: '' })
+        });
+        await fetchAll();
+    }
 
-            const td1 = document.createElement('td');
-            const b1 = document.createElement('strong');
-            b1.textContent = r.date.split('-').reverse().join('.');
-            const timeBadge = document.createElement('span');
-            timeBadge.className = 'time-badge';
-            timeBadge.textContent = r.time;
-            td1.append(b1, timeBadge);
+    async function removeEntry(id) {
+        if (!confirm('Удалить запись навсегда?')) return;
+        await fetch(API_URL + '?id=eq.' + id, { method: 'DELETE', headers: headers() });
+        await fetchAll();
+    }
 
-            const tdBay = document.createElement('td');
-            const bayVal = r.post || 'Пост 1';
-            const bayBadge = document.createElement('span');
-            bayBadge.className = 'bay-badge ' + (bayVal === 'Пост 2' ? 'bay-2' : 'bay-1');
-            bayBadge.textContent = bayVal;
-            tdBay.appendChild(bayBadge);
+    function extractPhone(text) {
+        if (!text) return null;
+        const m = text.match(/(\+7|8)[\s\-]?\(?\d{3}\)?[\s\-]?\d{3}[\s\-]?\d{2}[\s\-]?\d{2}/);
+        return m ? m[0].replace(/[^\d+]/g, '') : null;
+    }
 
-            const td2 = document.createElement('td'); td2.textContent = r.car;
-            const tdAx = document.createElement('td'); tdAx.textContent = r.axles ? (r.axles === '2' ? '2 оси' : '1 ось') : '—';
-            
-            const td4 = document.createElement('td');
-            if (r.note) {
-                const noteSpan = document.createElement('span');
-                noteSpan.className = 'note-box';
-                noteSpan.textContent = r.note;
-                td4.appendChild(noteSpan);
-            } else {
-                td4.textContent = '—';
-            }
+    function buildCard(r, showDate, inTrash) {
+        const card = document.createElement('div');
+        const isBay2 = (r.post || 'Пост 1') === 'Пост 2';
+        card.className = 'slot-busy' + (isBay2 ? ' bay2-card' : '') + (r.done ? ' is-done' : '') + (inTrash ? ' is-noshow' : '');
 
-            const tdStaff = document.createElement('td');
-            const badge = document.createElement('span');
-            badge.className = 'staff-badge';
-            let staffText = 'Принял: ' + (r.author || '—');
-            if (r.done && r.done_by) staffText += ' / Сделал: ' + r.done_by;
-            badge.textContent = staffText;
-            tdStaff.appendChild(badge);
+        const top = document.createElement('div');
+        top.className = 'card-top';
+        const title = document.createElement('div');
+        title.className = 'car-name';
+        title.textContent = (showDate ? '[' + r.date.split('-').reverse().join('.') + ' ' + r.time + '] ' : '') + r.car;
+        const price = document.createElement('div');
+        price.className = 'price-tag';
+        price.textContent = Number(r.price || 0).toLocaleString() + ' ₽';
+        top.append(title, price);
 
-            const td5 = document.createElement('td');
-            const b5 = document.createElement('strong');
-            b5.textContent = val.toLocaleString() + ' ₽';
-            const payBadge = document.createElement('span');
-            payBadge.className = 'pay-badge ' + (payType === 'Безналичный' ? 'pay-card' : 'pay-cash');
-            payBadge.textContent = payType === 'Безналичный' ? '💳 Безнал' : '💵 Наличный';
-            td5.append(b5, document.createElement('br'), payBadge);
+        const meta = document.createElement('div');
+        meta.className = 'card-meta';
+        const payIcon = (r.payment === 'Безналичный') ? '💳 Безнал' : '💵 Нал';
+        const axText = r.axles === '2' ? '2 оси' : '1 ось';
+        const staffText = inTrash ? '🚫 Не приехал' : (r.done && r.done_by ? ('Сделал: ' + r.done_by) : ('Принял: ' + (r.author || '—')));
+        meta.innerHTML = '<span class="pill">' + axText + '</span><span class="pill">' + payIcon + '</span><span class="pill">' + staffText + '</span>';
+        if (showDate) {
+            meta.innerHTML += '<span class="pill">' + (r.repair || 'Развал-схождение') + ' • ' + (r.post || 'Пост 1') + '</span>';
+        }
 
-            const td6 = document.createElement('td');
-            const box = document.createElement('div'); box.className = 'actions-cell';
+        card.append(top, meta);
 
-            const bDone = document.createElement('button');
-            bDone.className = 'action-btn done-btn';
-            bDone.textContent = r.done ? 'Вернуть' : 'Готово';
-            bDone.onclick = function() { toggleDone(r.id); };
+        if (r.note) {
+            const note = document.createElement('div');
+            note.className = 'card-note';
+            note.textContent = r.note;
+            card.appendChild(note);
+        }
 
-            const bEdit = document.createElement('button');
-            bEdit.className = 'action-btn edit-btn';
-            bEdit.textContent = '✏️';
-            bEdit.onclick = function() { editRecord(r.id); };
+        const acts = document.createElement('div');
+        acts.className = 'card-actions';
+
+        if (inTrash) {
+            const bRest = document.createElement('button');
+            bRest.className = 'mini-btn btn-done';
+            bRest.textContent = '↩ Вернуть в график';
+            bRest.onclick = function() { restoreFromTrash(r.id); };
 
             const bDel = document.createElement('button');
-            bDel.className = 'action-btn del-btn';
-            bDel.textContent = '✖';
-            bDel.onclick = function() { deleteRecord(r.id); };
+            bDel.className = 'mini-btn btn-del';
+            bDel.textContent = '✖ Удалить навсегда';
+            bDel.onclick = function() { removeEntry(r.id); };
 
-            box.append(bDone, bEdit, bDel);
-            if (r.done) {
-                const chk = document.createElement('span');
-                chk.className = 'status-check';
-                chk.textContent = '✔';
-                box.appendChild(chk);
-            }
-            td6.appendChild(box);
-            tr.append(td1, tdBay, td2, tdAx, td4, tdStaff, td5, td6);
-            list.appendChild(tr);
-        });
-        const bayLabel = filterBay ? ', ' + filterBay : '';
-        totalSumEl.textContent = 'Приход (' + currentPost + bayLabel + '): ' + sum.toLocaleString() + ' ₽ (💵 ' + cashSum.toLocaleString() + ' ₽ / 💳 ' + cardSum.toLocaleString() + ' ₽)';
+            acts.append(bRest, bDel);
+        } else {
+            const bDone = document.createElement('button');
+            bDone.className = 'mini-btn ' + (r.done ? 'btn-undo' : 'btn-done');
+            bDone.textContent = r.done ? '↩ Вернуть' : '✔ Готово';
+            bDone.onclick = function() { setDone(r.id); };
+
+            const bNoShow = document.createElement('button');
+            bNoShow.className = 'mini-btn btn-noshow';
+            bNoShow.textContent = '🚫 Не приехал';
+            bNoShow.onclick = function() { markNoShow(r.id); };
+
+            const bEdit = document.createElement('button');
+            bEdit.className = 'mini-btn btn-edit';
+            bEdit.textContent = '✏️ Изм.';
+            bEdit.onclick = function() { openEdit(r.id); };
+
+            const bDel = document.createElement('button');
+            bDel.className = 'mini-btn btn-del';
+            bDel.textContent = '✖';
+            bDel.onclick = function() { removeEntry(r.id); };
+
+            acts.append(bDone, bNoShow, bEdit, bDel);
+        }
+
+        const phone = extractPhone(r.note);
+        if (phone) {
+            const callLink = document.createElement('a');
+            callLink.className = 'mini-btn btn-call';
+            callLink.href = 'tel:' + phone;
+            callLink.textContent = '📞 Позвонить';
+            acts.appendChild(callLink);
+        }
+
+        card.appendChild(acts);
+        return card;
     }
 
-    updatePostUI();
-    updateTimeSlots();
-    loadRecords();
-    setInterval(function() { if (workshopPass) loadRecords(); }, 15000);
+    function renderTrash() {
+        const listEl = document.getElementById('trashList');
+        const filterDate = document.getElementById('trashDateFilter').value;
+        listEl.innerHTML = '';
+
+        let trashRows = allRecords.filter(function(r) { return isNoShow(r); });
+        if (filterDate) {
+            trashRows = trashRows.filter(function(r) { return r.date === filterDate; });
+        }
+        trashRows.sort(function(a, b) { return (b.date + b.time).localeCompare(a.date + a.time); });
+
+        if (!trashRows.length) {
+            listEl.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding:24px;">В корзине пусто</div>';
+            return;
+        }
+
+        trashRows.forEach(function(r) {
+            const wrap = document.createElement('div');
+            wrap.style.marginBottom = '10px';
+            wrap.appendChild(buildCard(r, true, true));
+            listEl.appendChild(wrap);
+        });
+    }
+
+    function renderBoard() {
+        const curDate = workDateEl.value;
+        const query = searchEl.value.toLowerCase().trim();
+        const searchWrap = document.getElementById('searchResultsWrap');
+        const boardGrid = document.getElementById('boardGrid');
+
+        const trashCount = allRecords.filter(function(r) { return isNoShow(r); }).length;
+        document.getElementById('trashOpenBtn').textContent = '🗑 Корзина (' + trashCount + ')';
+
+        const activeRows = allRecords.filter(function(r) { return !isNoShow(r); });
+        const deptRows = activeRows.filter(function(r) {
+            return (r.repair || 'Развал-схождение') === activeDept;
+        });
+
+        if (query) {
+            boardGrid.style.display = 'none';
+            searchWrap.style.display = 'block';
+            searchWrap.innerHTML = '';
+            const found = deptRows.filter(function(r) {
+                return (r.car + ' ' + (r.note || '') + ' ' + (r.author || '')).toLowerCase().includes(query);
+            }).sort(function(a, b) { return (b.date + b.time).localeCompare(a.date + a.time); });
+
+            const head = document.createElement('div');
+            head.style.cssText = 'margin-bottom:10px; font-weight:700; color:#f59e0b;';
+            head.textContent = 'Найдено по запросу «' + searchEl.value + '»: ' + found.length;
+            searchWrap.appendChild(head);
+
+            found.forEach(function(r) {
+                const wrap = document.createElement('div');
+                wrap.style.marginBottom = '8px';
+                wrap.appendChild(buildCard(r, true, false));
+                searchWrap.appendChild(wrap);
+            });
+            return;
+        }
+
+        boardGrid.style.display = 'grid';
+        searchWrap.style.display = 'none';
+
+        const dayRows = deptRows.filter(function(r) { return r.date === curDate; });
+        let doneCount = 0, totalSum = 0, cashSum = 0, cardSum = 0, b1Count = 0, b2Count = 0;
+        const masterStats = {};
+        const mapB1 = {}, mapB2 = {};
+
+        dayRows.forEach(function(r) {
+            const p = Number(r.price || 0);
+            totalSum += p;
+            if (r.payment === 'Безналичный') cardSum += p;
+            else cashSum += p;
+            if (r.done) {
+                doneCount++;
+                const who = r.done_by || r.author || 'Мастер';
+                masterStats[who] = (masterStats[who] || 0) + p;
+            }
+            if ((r.post || 'Пост 1') === 'Пост 2') {
+                b2Count++;
+                mapB2[r.time] = r;
+            } else {
+                b1Count++;
+                mapB1[r.time] = r;
+            }
+        });
+
+        document.getElementById('kpiTotal').textContent = doneCount + ' / ' + dayRows.length;
+        document.getElementById('kpiBays').textContent = 'П1: ' + b1Count + ' • П2: ' + b2Count;
+        document.getElementById('countBay1').textContent = b1Count + ' авто';
+        document.getElementById('countBay2').textContent = b2Count + ' авто';
+        document.getElementById('yySide1').textContent = '🔵 Пост 1 (' + b1Count + ')';
+        document.getElementById('yySide2').textContent = '🟠 Пост 2 (' + b2Count + ')';
+
+        if (showCash) {
+            document.getElementById('kpiMoney').textContent = totalSum.toLocaleString() + ' ₽';
+            document.getElementById('kpiMoneySub').textContent = '💵 ' + cashSum.toLocaleString() + ' / 💳 ' + cardSum.toLocaleString();
+        } else {
+            document.getElementById('kpiMoney').textContent = '•••• ₽';
+            document.getElementById('kpiMoneySub').textContent = 'Нажмите, чтобы открыть';
+        }
+
+        const mKeys = Object.keys(masterStats);
+        document.getElementById('kpiMasters').textContent = mKeys.length
+            ? mKeys.map(function(k) { return k + ': ' + masterStats[k].toLocaleString() + ' ₽'; }).join(' | ')
+            : 'Нет закрытых работ';
+
+        function drawBay(containerId, bayName, busyMap) {
+            const box = document.getElementById(containerId);
+            box.innerHTML = '';
+            SLOTS.forEach(function(t) {
+                const row = document.createElement('div');
+                row.className = 'slot-row';
+                const tBox = document.createElement('div');
+                tBox.className = 'slot-time';
+                tBox.textContent = t;
+                row.appendChild(tBox);
+
+                if (busyMap[t]) {
+                    row.appendChild(buildCard(busyMap[t], false, false));
+                } else {
+                    const free = document.createElement('div');
+                    free.className = 'slot-free';
+                    free.innerHTML = '<span>Свободно</span><span>+ Записать</span>';
+                    free.onclick = function() { openModal(bayName, t); };
+                    row.appendChild(free);
+                }
+                box.appendChild(row);
+            });
+        }
+
+        drawBay('listBay1', 'Пост 1', mapB1);
+        drawBay('listBay2', 'Пост 2', mapB2);
+    }
+
+    updateMobileBayUI();
+    changeDept(activeDept);
+    fetchAll();
+    setInterval(function() { if (passCode) fetchAll(); }, 15000);
 </script>
 </body>
 </html>
-
-
