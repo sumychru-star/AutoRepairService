@@ -54,7 +54,7 @@
         .master-pill select { background: transparent; color: var(--text-main); border: none; font-weight: 700; font-size: 14px; cursor: pointer; outline: none; }
         .master-pill select option { background: var(--bg-panel); color: #fff; }
 
-        .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+        .kpi-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
         .kpi-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
         .kpi-label { font-size: 11px; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px; margin-bottom: 4px; }
         .kpi-val { font-size: 18px; font-weight: 700; color: var(--text-main); }
@@ -138,7 +138,9 @@
 
         @media (max-width: 820px) {
             body { padding: 8px; }
-            .kpi-strip { grid-template-columns: 1fr 1fr; }
+            .kpi-strip { grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+            .kpi-card { padding: 10px; }
+            .kpi-val { font-size: 15px; }
             .bay-yinyang-bar { display: block; }
             .board-grid { grid-template-columns: 1fr; }
             .bay-col.mobile-hidden { display: none; }
@@ -195,11 +197,6 @@
         <div class="kpi-card">
             <div class="kpi-label">Загрузка постов</div>
             <div class="kpi-val" id="kpiBays">П1: 0 • П2: 0</div>
-            <div class="kpi-sub">Машин по боксам</div>
-        </div>
-        <div class="kpi-card">
-            <div class="kpi-label">Выработка мастеров</div>
-            <div class="kpi-val" id="kpiMasters" style="font-size:13px; line-height:1.3;">—</div>
             <div class="kpi-sub" id="syncLabel">Синхронизация...</div>
         </div>
     </div>
@@ -889,7 +886,6 @@
 
         const dayRows = deptRows.filter(function(r) { return r.date === curDate; });
         let doneCount = 0, totalSum = 0, cashSum = 0, cardSum = 0, b1Count = 0, b2Count = 0;
-        const masterStats = {};
         const mapB1 = {}, mapB2 = {};
 
         dayRows.forEach(function(r) {
@@ -897,11 +893,7 @@
             totalSum += p;
             if (r.payment === 'Безналичный') cardSum += p;
             else cashSum += p;
-            if (r.done) {
-                doneCount++;
-                const who = r.done_by || r.author || 'Мастер';
-                masterStats[who] = (masterStats[who] || 0) + p;
-            }
+            if (r.done) doneCount++;
             if ((r.post || 'Пост 1') === 'Пост 2') {
                 b2Count++;
                 mapB2[r.time] = r;
@@ -925,11 +917,6 @@
             document.getElementById('kpiMoney').textContent = '•••• ₽';
             document.getElementById('kpiMoneySub').textContent = 'Нажмите, чтобы открыть';
         }
-
-        const mKeys = Object.keys(masterStats);
-        document.getElementById('kpiMasters').textContent = mKeys.length
-            ? mKeys.map(function(k) { return k + ': ' + masterStats[k].toLocaleString() + ' ₽'; }).join(' | ')
-            : 'Нет закрытых работ';
 
         function drawBay(containerId, bayName, busyMap) {
             const box = document.getElementById(containerId);
