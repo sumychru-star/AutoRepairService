@@ -39,6 +39,7 @@
         .auth-card input { width: 100%; height: 44px; background: var(--bg-main); border: 1px solid var(--border); color: #fff; border-radius: 8px; text-align: center; font-size: 16px; margin-bottom: 12px; }
         .auth-card button { width: 100%; height: 44px; background: var(--accent); color: #000; border: none; border-radius: 8px; font-weight: 700; font-size: 15px; cursor: pointer; }
         .auth-err { color: var(--red); font-size: 13px; margin-top: 10px; display: none; }
+
         .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; background: var(--bg-panel); padding: 14px 18px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 14px; }
         .brand { display: flex; align-items: center; gap: 10px; }
         .brand-badge { background: var(--accent); color: #000; font-weight: 900; padding: 4px 8px; border-radius: 6px; font-size: 13px; letter-spacing: 0.5px; }
@@ -61,16 +62,15 @@
         .kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
         .kpi-toggle { cursor: pointer; user-select: none; }
         .kpi-toggle:hover { border-color: var(--accent); }
+
         .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: var(--bg-panel); padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 14px; }
         .date-nav { display: flex; align-items: center; gap: 6px; }
         .tool-btn { height: 38px; padding: 0 12px; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
         .tool-btn:hover { background: var(--bg-hover); }
-        .tool-btn.primary { background: var(--accent); color: #000; border-color: var(--accent); }
-        .tool-btn.primary:hover { background: var(--accent-hover); }
         .tool-btn.trash-btn { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
         .tool-btn.trash-btn:hover { background: rgba(239, 68, 68, 0.15); }
         input[type="date"], .search-input { height: 38px; background: var(--bg-main); color: var(--text-main); border: 1px solid var(--border); border-radius: 7px; padding: 0 12px; font-size: 13px; color-scheme: dark; }
-        .search-input { width: 220px; }
+        .search-input { width: 240px; }
         .search-input:focus { outline: none; border-color: var(--accent); }
 
         .bay-yinyang-bar { display: none; margin-bottom: 12px; }
@@ -92,7 +92,10 @@
         .slot-row { display: flex; align-items: stretch; gap: 10px; margin-bottom: 8px; }
         .slot-time { width: 54px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: var(--bg-main); border: 1px solid var(--border); border-radius: 8px; font-weight: 700; font-size: 13px; color: var(--text-muted); }
         .slot-free { flex: 1; border: 1px dashed var(--border); border-radius: 8px; padding: 9px 12px; color: var(--text-muted); font-size: 13px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: 0.15s; }
-        .slot-free:hover { border-color: var(--accent); color: var(--accent); background: rgba(245, 158, 11, 0.06); }
+        .slot-free:hover { border-color: var(--accent); background: rgba(245, 158, 11, 0.08); }
+        .slot-add-tag { background: var(--accent); color: #000; font-weight: 700; font-size: 12px; padding: 3px 9px; border-radius: 5px; }
+        .slot-free:hover .slot-add-tag { background: var(--accent-hover); }
+
         .slot-busy { flex: 1; background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid var(--blue); border-radius: 8px; padding: 10px 12px; }
         .slot-busy.bay2-card { border-left-color: var(--accent); }
         .slot-busy.is-done { border-left-color: var(--green); background: rgba(16, 185, 129, 0.08); }
@@ -114,6 +117,7 @@
         .btn-edit { background: var(--bg-hover); color: var(--text-main); border: 1px solid var(--border); }
         .btn-del { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
         .btn-call { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
+
         .modal-bg { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); display: none; align-items: center; justify-content: center; z-index: 5000; padding: 14px; }
         .modal-box { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; width: 100%; max-width: 480px; padding: 20px; box-shadow: 0 20px 35px rgba(0,0,0,0.5); max-height: 90vh; overflow-y: auto; }
         .modal-box.wide-modal { max-width: 680px; }
@@ -151,6 +155,7 @@
     </style>
 </head>
 <body>
+
 <div id="authScreen" class="auth-screen">
     <div class="auth-card">
         <h2>🔒 СТО ПУЛЬТ • Доступ</h2>
@@ -200,6 +205,7 @@
             <div class="kpi-sub" id="syncLabel">Синхронизация...</div>
         </div>
     </div>
+
     <div class="toolbar">
         <div class="date-nav">
             <button type="button" class="tool-btn" onclick="shiftDate(-1)">◀</button>
@@ -212,7 +218,6 @@
             <button type="button" class="tool-btn trash-btn" id="trashOpenBtn" onclick="openTrashModal()">🗑 Корзина (0)</button>
             <button type="button" class="tool-btn" onclick="fetchAll()" title="Обновить">🔄</button>
             <button type="button" class="tool-btn" onclick="openPassModal()" title="Сменить пароль">🔑</button>
-            <button type="button" class="tool-btn primary" onclick="openModal()">+ Новая запись</button>
         </div>
     </div>
 
@@ -243,6 +248,7 @@
         </div>
     </div>
 </div>
+
 <div id="entryModal" class="modal-bg">
     <div class="modal-box">
         <div class="modal-head">
@@ -317,6 +323,7 @@
     </div>
 </div>
 
+
 <script>
     const PROJECT_ID = 'trsbbgwbelgrcpxezpwr';
     const SUPABASE_URL = 'https://' + PROJECT_ID + '.supabase.co';
@@ -374,6 +381,7 @@
         const parts = entry.split('|');
         return { name: parts[0], alias: (parts[0] + ' ' + (parts[1] || '')).toLowerCase() };
     });
+
 
     let passCode = localStorage.getItem('autoservice_pass') || '';
     let activeDept = localStorage.getItem('autoservice_post') || 'Развал-схождение';
@@ -483,6 +491,7 @@
         } catch (e) {}
     }
 
+
     function syncMaster() {
         const saved = localStorage.getItem('autoservice_staff_' + activeDept);
         masterEl.value = saved ? saved : (activeDept === 'Шиномонтаж' ? 'Андрей' : 'Максим');
@@ -580,6 +589,7 @@
             else openPassModal();
         }
     }
+
 
     function fillModalSlots(keepTime) {
         const dVal = document.getElementById('mDate').value;
@@ -694,6 +704,7 @@
             btn.disabled = false;
         }
     };
+
 
     async function setDone(id) {
         const r = allRecords.find(function(x) { return x.id === id; });
@@ -821,6 +832,7 @@
         return card;
     }
 
+
     function renderTrash() {
         const listEl = document.getElementById('trashList');
         const filterDate = document.getElementById('trashDateFilter').value;
@@ -934,7 +946,7 @@
                 } else {
                     const free = document.createElement('div');
                     free.className = 'slot-free';
-                    free.innerHTML = '<span>Свободно</span><span>+ Записать</span>';
+                    free.innerHTML = '<span>Свободно</span><span class="slot-add-tag">+ Записать</span>';
                     free.onclick = function() { openModal(bayName, t); };
                     row.appendChild(free);
                 }
@@ -953,3 +965,4 @@
 </script>
 </body>
 </html>
+
